@@ -179,7 +179,7 @@
     <!-- 文章封面头部 -->
     <div class="post-hero" th:with="hasCover = ${post.spec.cover != null and not #strings.isEmpty(post.spec.cover)}">
       <div class="post-hero-bg" th:if="${hasCover}">
-        <img th:src="${post.spec.cover}" th:alt="${post.spec.title}" alt="封面" />
+        <img th:srcset="${not #strings.isEmpty((post.spec.cover)) and #strings.startsWith((post.spec.cover), '/upload/') and not #strings.startsWith((post.spec.cover), '/upload/thumbnails/') and (post.spec.cover).matches('(?i)/upload/[^?#]+[.](png|jpe?g|webp|avif)') ? ('/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((post.spec.cover)) + '&size=s 400w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((post.spec.cover)) + '&size=m 800w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((post.spec.cover)) + '&size=l 1200w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((post.spec.cover)) + '&size=xl 1600w') : null}" sizes="(max-width: 768px) 100vw, 900px" th:src="${post.spec.cover}" th:alt="${post.spec.title}" alt="封面" />
         <div class="post-hero-overlay"></div>
       </div>
       <div class="post-hero-bg post-hero-bg-default" th:unless="${hasCover}">

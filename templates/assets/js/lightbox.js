@@ -36,7 +36,7 @@ window.SerenityLightbox = (function() {
   function create(opts) {
     var className        = opts.className;
     var delegateSelector = opts.delegateSelector;
-    var getSrc           = opts.getSrc || function(img) { return img.getAttribute('data-src') || img.src; };
+    var getSrc           = opts.getSrc || function(img) { return img.getAttribute('data-serenity-original') || img.getAttribute('data-src') || img.src; };
     var guard            = opts.guard;
 
     if (typeof guard === 'function' && guard() === false) return null;

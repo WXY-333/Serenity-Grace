@@ -74,7 +74,7 @@
               <th:block th:each="photo : ${group.photos}">
                 <div class="photo-item" th:data-group="${group.metadata.name}" data-aos="fade-up">
                   <div class="photo-wrapper">
-                    <img th:src="${photo.spec.url}" 
+                    <img th:srcset="${not #strings.isEmpty((photo.spec.url)) and #strings.startsWith((photo.spec.url), '/upload/') and not #strings.startsWith((photo.spec.url), '/upload/thumbnails/') and (photo.spec.url).matches('(?i)/upload/[^?#]+[.](png|jpe?g|webp|avif)') ? ('/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((photo.spec.url)) + '&size=s 400w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((photo.spec.url)) + '&size=m 800w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((photo.spec.url)) + '&size=l 1200w' + ', ' + '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' + #uris.escapeQueryParam((photo.spec.url)) + '&size=xl 1600w') : null}" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" th:src="${photo.spec.url}"
                          th:alt="${photo.spec.displayName}" 
                          loading="lazy" />
                     <span class="photo-time" th:if="${photo.metadata.creationTimestamp}" th:text="${#temporals.format(photo.metadata.creationTimestamp, 'yyyy-MM-dd')}"></span>

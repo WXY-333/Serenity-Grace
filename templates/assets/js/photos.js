@@ -37,6 +37,24 @@ function initPhotosPage() {
 
   if (!masonry) return;
 
+  // Reflowing CSS columns changes AOS offsets as each image gets its real height.
+  // Refresh on the next frame rather than waiting for a scroll/resize event.
+  var refreshFrame = 0;
+  function refreshPositions() {
+    if (refreshFrame) return;
+    refreshFrame = requestAnimationFrame(function() {
+      refreshFrame = 0;
+      if (window.AOS && typeof AOS.refresh === 'function') AOS.refresh();
+    });
+  }
+  function revealImage(img) {
+    var wrapper = img.closest('.photo-wrapper');
+    if (wrapper) wrapper.classList.add('img-loaded');
+    var item = img.closest('.photo-item');
+    if (item) item.classList.add('aos-animate');
+    refreshPositions();
+  }
+
   // ========== 分组筛选 ==========
   function handleFilter(e) {
     var btn = e.target.closest('.filter-btn');
@@ -51,6 +69,7 @@ function initPhotosPage() {
         item.classList.add('hidden');
       }
     });
+    refreshPositions();
   }
 
   var filterContainer = document.querySelector('.photos-filter');
@@ -63,13 +82,13 @@ function initPhotosPage() {
   imgs.forEach(function(img) {
     var w = img.closest('.photo-wrapper');
     if (img.complete && img.naturalHeight > 0) {
-      if (w) w.classList.add('img-loaded');
+      revealImage(img);
     } else {
       img.addEventListener('load', function() {
-        if (w) w.classList.add('img-loaded');
+        revealImage(img);
       });
       img.addEventListener('error', function() {
-        if (w) w.classList.add('img-loaded');
+        revealImage(img);
       });
     }
   });
@@ -84,6 +103,7 @@ function initPhotosPage() {
 
   // ========== 清理 ==========
   window.__photosCleanup = function() {
+    cancelAnimationFrame(refreshFrame);
     if (filterContainer) {
       filterContainer.removeEventListener('click', handleFilter);
     }

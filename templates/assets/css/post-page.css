@@ -404,7 +404,7 @@ html[data-theme="light"] .post-hero-bg-default {
 
 .post-sidebar {
   position: sticky;
-  top: calc(var(--header-height, 64px) + var(--space-4));
+  top: var(--sidebar-follow-top, calc(var(--header-height, 64px) + var(--space-4)));
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -571,9 +571,11 @@ html[data-theme="light"] .post-hero-bg-default {
   gap: var(--space-2);
 }
 
+.author-avatar-frame { display: flex; flex-shrink: 0; }
+
 .author-avatar {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   border: 2px solid var(--color-border);
 }
@@ -2529,3 +2531,63 @@ html[data-theme="light"] .go-to-comments:hover {
   filter: none !important;
   opacity: 1 !important;
 }
+
+/* Keep the original author name accessible while rendering its sand particles. */
+.post-sidebar .author-name-link:has(.has-author-particles) { width: 100%; max-width: 100%; }
+.post-sidebar .author-name.has-author-particles { position: relative; width: 100%; height: 56px; color: var(--color-accent); }
+.author-particle-canvas { display: block; max-width: 100%; pointer-events: none; }
+.has-author-particles .author-particle-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media(prefers-reduced-motion:reduce) {
+  .has-author-particles .author-particle-canvas { display: none; }
+  .has-author-particles .author-particle-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
+  .post-sidebar .author-name.has-author-particles { height: auto; }
+}
+
+.post-sidebar .author-info:has(.has-author-particles) { width: 100%; min-width: 0; }
+
+/* Falling grains settle along the bottom of the author description. */
+.post-sidebar .author-name.has-author-particles { height: 26px; }
+.post-sidebar .author-name .author-particle-canvas { position: absolute; top: 0; left: 0; z-index: 2; }
+@media(prefers-reduced-motion:reduce) { .post-sidebar .author-name.has-author-particles { height: auto; } }
+
+/* Keep the description legible above the falling author-name particles. */
+.post-sidebar .author-info:has(.has-author-particles) .author-bio {
+  position: relative;
+  z-index: 3;
+}
+
+/* A decorative cover stays outside document flow so the original author
+   widget, title, avatar and hover overlay keep their geometry. */
+.post-sidebar .sidebar-widget.has-author-cover { position: relative; }
+.author-card-cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--author-cover-height, 112px);
+  z-index: 0;
+  overflow: hidden;
+  border-radius: 11px 11px 0 0;
+  pointer-events: none;
+}
+.author-card-cover[hidden] { display: none; }
+.author-card-cover img,
+.author-card-cover video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--author-cover-opacity, 100%);
+  filter: blur(var(--author-cover-blur, 0px));
+  transform: scale(1.08);
+}
+.author-card-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg-soft) 72%, transparent), transparent 85%);
+}
+.has-author-cover > .widget-header { position: relative; z-index: 1; }
+.has-author-cover > .widget-author { position: relative; z-index: 1; }
+.has-author-cover .author-avatar { position: relative; object-fit: cover; }

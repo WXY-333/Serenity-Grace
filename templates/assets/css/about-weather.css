@@ -26,7 +26,7 @@
 .aw-day { border: 0; border-radius: 10px; padding: 15px 8px; background: transparent; color: inherit; display: grid; justify-items: center; gap: 10px; font-size: 16px; transition: 200ms ease; cursor: pointer; }
 .aw-day svg { width: 30px; height: 30px; }
 .aw-day.is-active { background: #fff; color: #222831; }
-.aw-day:hover { transform: scale(1.1); background: #fff; color: #222831; box-shadow: 0 0 40px -5px #0003; }
+@media (hover: hover) and (pointer: fine) { .aw-day:hover { transform: scale(1.1); background: #fff; color: #222831; box-shadow: 0 0 40px -5px #0003; } }
 .aw-day strong { font-size: 16px; white-space: nowrap; }
 .aw-status { margin: 0 0 8px; font-size: 14px; color: #ddd; }
 .aw-status[hidden] { display: none; }
@@ -118,7 +118,9 @@
 [data-theme="light"] .aw-shell { background: linear-gradient(135deg, #d6edf4, #e4eafa); color: #293e50; }
 .aw-forecast { background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 [data-theme="light"] .aw-forecast { background: rgba(255,255,255,.26); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
-.aw-day.is-active, .aw-day:hover { background: var(--color-accent, #7dcde8); color: #202830; box-shadow: 0 4px 16px #0001; }
+.aw-day.is-active, .aw-day.is-pressed { background: var(--color-accent, #7dcde8); color: #202830; box-shadow: 0 4px 16px #0001; }
+.aw-day.is-pressed { transform: scale(1.1); }
+@media (hover: hover) and (pointer: fine) { .aw-day:hover { background: var(--color-accent, #7dcde8); color: #202830; box-shadow: 0 4px 16px #0001; } }
 .aw-status { color: inherit; opacity: .75; }
 
 .about-switch { position: absolute; overflow: hidden; cursor: inherit; touch-action: pan-y; user-select: none; }
@@ -139,6 +141,7 @@
 
 /* Keep the pointer-position tilt visible throughout its return animation.
    Clipping follows carousel movement, never the pointer entering/leaving. */
+@media (hover: hover) and (pointer: fine) {
 .about-switch:not(.is-dragging):not(.is-switching):has(> .about-weather[aria-hidden="false"]) {
   overflow: visible;
   z-index: 2;
@@ -148,6 +151,8 @@
 }
 .about-switch:not(.is-dragging):not(.is-switching):has(> .about-weather[aria-hidden="false"]) > [aria-hidden="true"] {
   visibility: hidden;
+}
+
 }
 
 .aw-scene.is-pointer-tilting { transition: transform 100ms ease-out; }
@@ -168,5 +173,35 @@
     min-height: 0;
     height: 100%;
     border-radius: inherit;
+  }
+}
+
+/* Use the statistics radius throughout; shell radius is corrected for its scale in JS. */
+.about-switch > .about-weather { border-radius: inherit; }
+.about-weather .aw-scene,
+.about-weather .aw-background,
+.about-weather .aw-scene::after,
+.about-weather .aw-details,
+.about-weather .aw-forecast,
+.about-weather .aw-day { border-radius: inherit; }
+
+/* Light theme: selected forecast content changes from dark to white. */
+[data-theme="light"] .aw-day.is-active,
+[data-theme="light"] .aw-day.is-pressed { color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="light"] .aw-day:hover { color: #fff; }
+}
+
+/* Allow forecast press feedback beyond the resting outline without horizontal scrolling. */
+@supports (overflow: clip) and (overflow-clip-margin: 10px) {
+  @media (hover: none), (pointer: coarse) {
+    .about-switch {
+      overflow: clip;
+      overflow-clip-margin: 10px;
+    }
+    .about-switch > .about-weather { overflow: visible; }
+    .about-switch:not(.is-dragging):not(.is-switching) > [aria-hidden="true"] { visibility: hidden; }
+    .about-switch.is-dragging,
+    .about-switch.is-switching { overflow-clip-margin: 0; }
   }
 }

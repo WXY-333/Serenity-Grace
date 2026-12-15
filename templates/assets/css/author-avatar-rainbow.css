@@ -1,0 +1,46 @@
+/* Adapted from CSS3旋转流动的彩色边框特效: original colors, quadrants,
+   four-second linear rotation; a 2px circular border surrounds the avatar. */
+@keyframes author-avatar-rainbow-rotate {
+  100% { transform: rotate(1turn); }
+}
+
+@media (min-width: 1025px) {
+  .post-sidebar .author-avatar-rainbow { position: relative; }
+  .author-avatar-rainbow {
+    isolation: isolate;
+    z-index: 0;
+    padding: 2px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .author-avatar-rainbow::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    left: -50%;
+    top: -50%;
+    width: 200%;
+    height: 200%;
+    background-color: #399953;
+    background-repeat: no-repeat;
+    background-size: 50% 50%, 50% 50%;
+    background-position: 0 0, 100% 0, 100% 100%, 0 100%;
+    background-image: linear-gradient(#399953, #399953), linear-gradient(#fbb300, #fbb300), linear-gradient(#d53e33, #d53e33), linear-gradient(#377af5, #377af5);
+    animation: author-avatar-rainbow-rotate 4s linear infinite;
+  }
+  .author-avatar-rainbow::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    background: white;
+    border-radius: 50%;
+  }
+  .post-sidebar .author-avatar-rainbow .author-avatar {
+    display: block;
+    border: 0;
+    object-fit: cover;
+  }
+  .archive-profile-photo.author-avatar-rainbow { border: 0; }
+  .archive-profile-photo.author-avatar-rainbow img { border-radius: 50%; }
+}

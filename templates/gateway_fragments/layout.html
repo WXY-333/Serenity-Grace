@@ -184,7 +184,7 @@
 
     <!-- 主容器 -->
     <div class="gateway-page">
-      <div class="gateway-container glass">
+      <div class="gateway-container glass" th:classappend="${#strings.contains(title, '登录') ? 'gateway-login-card' : ''}">
 
         <!-- 左侧：品牌展示区 -->
         <div class="gateway-brand">

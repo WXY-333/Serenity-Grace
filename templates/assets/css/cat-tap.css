@@ -1,0 +1,333 @@
+.cat-tap .cat {
+  width: 400px;
+  height: 200px;
+  margin: 0 auto;
+  background: var(--cat-paper);
+  position: relative;
+  cursor: pointer;
+}
+.cat-tap .catHead {
+  width: 100px;
+  height: 71px;
+  background: transparent;
+  position: absolute;
+  top: 15px;
+  left: 150px;
+  border-top: 4px solid var(--cat-ink);
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-radius: 35% 35% 10px 11px;
+  transform: rotate(15deg);
+  z-index: 1;
+}
+.cat-tap .catHead:before {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 55px;
+  background: transparent;
+  position: absolute;
+  top: 29px;
+  left: 110px;
+  border-right: 4px solid var(--cat-ink);
+  border-radius: 0 0 50%/50px 20px;
+  transform: rotate(-45deg);
+}
+.cat-tap .catHead:after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 55px;
+  background: transparent;
+  position: absolute;
+  top: 9px;
+  right: 95px;
+  border-left: 4px solid var(--cat-ink);
+  border-radius: 50%/50px 20px 0 0;
+  transform: rotate(25deg);
+}
+.cat-tap .catEars {
+  width: 18px;
+  height: 18px;
+  background: var(--cat-paper);
+  border-left: 3px solid var(--cat-ink);
+  border-top: 4px solid var(--cat-ink);
+  transform: rotate(35deg);
+  position: absolute;
+  left: 150px;
+  top: 5px;
+  border-radius: 15% 0 0 10%;
+  z-index: 2;
+}
+.cat-tap .catEars:before {
+  content: "";
+  height: 23px;
+  background: var(--cat-paper);
+  border-left: 4px solid var(--cat-ink);
+  transform: rotate(35deg);
+  position: absolute;
+  left: 98px;
+  bottom: 43px;
+  border-radius: 0 0 0 20%;
+}
+.cat-tap .rightEar {
+  display: block;
+  background: transparent;
+  width: 2px;
+  height: 15px;
+  border-right: 4px solid var(--cat-ink);
+  position: absolute;
+  left: 106px;
+  bottom: 50px;
+  transform: rotate(-40deg);
+  border-radius: 10% 10% 30% 10%;
+}
+.cat-tap .rightEar:before {
+  content: "";
+  width: 5px;
+  height: 13px;
+  border-right: 4px solid var(--cat-ink);
+  transform: rotate(10deg);
+  position: absolute;
+  left: -4px;
+  top: 13px;
+  border-radius: 10% 10% 30% 10%;
+}
+.cat-tap .rightEar:after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border-right: 4px solid var(--cat-ink);
+  transform: rotate(9deg);
+  position: absolute;
+  left: -6px;
+  top: 25px;
+  border-radius: 10% 10% 30% 10%;
+}
+.cat-tap .face {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cat-ink);
+  position: absolute;
+  left: 140px;
+  top: 50px;
+}
+.cat-tap .face:before {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cat-ink);
+  position: absolute;
+  left: 60px;
+  top: 15px;
+}
+.cat-tap .mouth {
+  display: block;
+  width: 10px;
+  height: 8px;
+  position: absolute;
+  left: 15px;
+  top: 0px;
+  transform: rotate(45deg);
+  border-radius: 50%;
+  border: 3px solid var(--cat-ink);
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+.cat-tap .mouth:before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 8px;
+  position: absolute;
+  left: 9px;
+  top: -10px;
+  transform: rotate(20deg);
+  border-radius: 50%;
+  border: 3px solid var(--cat-ink);
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+.cat-tap .leftPaw {
+  width: 25px;
+  height: 30px;
+  background: var(--cat-paper);
+  border: 4px solid var(--cat-ink);
+  border-bottom: 0 solid transparent;
+  border-right: 0 solid transparent;
+  border-radius: 50% 40% 0 0;
+  position: absolute;
+  left: 90px;
+  top: 40px;
+  transform: rotate(-20deg);
+  z-index: 2;
+}
+.cat-tap .leftPaw:before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 15px;
+  background: var(--cat-ink);
+  border-radius: 100% 0 0 0;
+  position: absolute;
+  left: 24px;
+  top: 4px;
+  transform: rotate(-20deg);
+}
+.cat-tap .rightPaw {
+  width: 25px;
+  height: 30px;
+  background: var(--cat-paper);
+  border: 3px solid var(--cat-ink);
+  border-bottom: 0 solid transparent;
+  border-right: 0 solid transparent;
+  border-radius: 50% 40% 0 0;
+  position: absolute;
+  left: 222px;
+  top: 60px;
+  transform: rotate(-20deg);
+  z-index: 2;
+}
+.cat-tap .rightPaw:before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 15px;
+  background: var(--cat-ink);
+  border-radius: 100% 0 0 0;
+  position: absolute;
+  left: 23px;
+  top: 2px;
+  transform: rotate(-23deg);
+}
+.cat-tap .surface {
+  width: 350px;
+  height: 50px;
+  background: var(--cat-paper);
+  border-top: 3px solid var(--cat-ink);
+  transform: rotate(10deg);
+  position: absolute;
+  top: 215px;
+  z-index: 3;
+}
+.cat-tap .paws {
+  display: block;
+  width: 8px;
+  height: 10px;
+  background: #f19ba5;
+  border-radius: 50% 50% 30% 30%;
+  position: absolute;
+  top: 9px;
+  left: 7px;
+}
+.cat-tap .circles {
+  display: block;
+  width: 5px;
+  height: 4px;
+  background: #f19ba5;
+  border-radius: 50% 50% 30% 30%;
+  position: absolute;
+  top: -3px;
+  left: 8px;
+}
+.cat-tap .circles:before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: #f19ba5;
+  border-radius: 50% 50% 30% 30%;
+  position: absolute;
+  top: -3px;
+  left: -6px;
+}
+.cat-tap .circles:after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: #f19ba5;
+  border-radius: 50% 30%;
+  position: absolute;
+  top: 1px;
+  left: -12px;
+}
+.cat-tap .cat { position: absolute; top: 20px; left: 0; height: 120px; background: transparent; }
+.cat-tap .surface { top: 100px; left: 24px; background: var(--cat-paper); pointer-events: none; }
+.cat-tap .cat-tap-trigger { position: absolute; left: 52px; top: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #abbac6; cursor: pointer; pointer-events: auto; }
+.cat-tap-trigger svg { width: 27px; height: 27px; vertical-align: middle; }
+.cat-tap-trigger:hover, .cat-tap-trigger:active { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.cat-tap .cat:focus-visible, .cat-tap-trigger:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.cat-tap-heart { position: absolute; left: 186px; top: 10px; color: #abbac6; }
+.cat-tap-heart svg { width: 27px; height: 27px; }
+
+.post-sidebar .sidebar-widget.sidebar-cat { padding: 12px 16px 2px; overflow: hidden; }
+.cat-tap { --cat-ink: #222; }
+[data-theme="dark"] .cat-tap { --cat-ink: #ecedf0; }
+.cat-tap-viewport { position: relative; width: 100%; height: 120px; }
+.cat-tap-stage { position: absolute; width: 400px; height: 170px; transform-origin: top left; }
+.cat-tap-stage *, .cat-tap-stage *::before, .cat-tap-stage *::after { box-sizing: content-box; }
+
+.post-sidebar .sidebar-widget.sidebar-cat { --cat-paper: var(--color-bg-soft); background: var(--cat-paper) !important; transition: border-color .2s ease; }
+.post-sidebar .sidebar-widget.sidebar-cat:hover { --cat-paper: var(--color-bg-mute); }
+.cat-tap.is-down .cat-tap-trigger,
+.cat-tap.is-down .cat-tap-heart { color: #ef4444; }
+
+.cat-tap .leftPaw2 {
+  width: 40px;
+  height: 28px;
+  background: var(--cat-paper);
+  border: 4px solid var(--cat-ink);
+  border-bottom: 0 solid transparent;
+  border-right: 0 solid transparent;
+  border-radius: 50% 4px 50% 50%;
+  position: absolute;
+  left: 87px;
+  top: 58px;
+  transform: rotate(-43deg);
+  z-index: 4;
+}
+
+.cat-tap .leftPaw2:before {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 5px;
+  background: var(--cat-paper);
+  border-bottom: 4px solid var(--cat-ink);
+  border-radius: 50% 4px 50% 50%;
+  position: absolute;
+  top: 20px;
+  transform: rotate(20deg);
+}
+
+.cat-tap .rightPaw2 {
+  width: 45px;
+  height: 24px;
+  background: var(--cat-paper);
+  border-bottom: 3px solid var(--cat-ink);
+  border-left: 3px solid var(--cat-ink);
+  border-radius: 50% 4px 0 40%;
+  position: absolute;
+  left: 207px;
+  top: 85px;
+  transform: rotate(-23deg);
+  z-index: 4;
+}
+
+.cat-tap .rightPaw2:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 5px;
+  background: var(--cat-paper);
+  border-top: 3px solid var(--cat-ink);
+  border-radius: 50% 4px 50% 50%;
+  position: absolute;
+  top: 0px;
+  left: 2px;
+  transform: rotate(-20deg);
+}

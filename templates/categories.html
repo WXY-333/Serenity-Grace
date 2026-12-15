@@ -98,7 +98,7 @@
         if (matchedConfig && matchedConfig.icon) {
           var customIcon = document.createElement('i');
           customIcon.className = 'custom-category-icon ' + matchedConfig.icon;
-          customIcon.style.color = matchedConfig.color || '';
+          customIcon.style.color = (matchedConfig.color || '').trim() || 'var(--color-accent)';
           if (svg) {
             iconDiv.insertBefore(customIcon, svg);
             svg.style.display = 'none';

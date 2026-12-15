@@ -1999,3 +1999,20 @@ body {
     min-width: 0;
   }
 }
+
+/* Mobile login keeps the original material, with a compact inset card. */
+@media (max-width: 1024px) {
+  .gateway-page:has(.gateway-login-card) {
+    min-height: 100svh;
+    padding: max(88px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom));
+  }
+  .gateway-container.gateway-login-card {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    border-radius: 28px;
+  }
+  .gateway-login-card .gateway-form-area { min-height: 0; padding: 0; }
+  .gateway-login-card .gateway-view-panel { padding: 32px 24px; }
+  .gateway-login-card input { font-size: 16px; }
+}

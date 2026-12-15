@@ -72,6 +72,24 @@ Serenity-Grace 是一款面向 Halo 2.x 的个人博客主题，强调清晰的�
 
 群号：`1079644597`
 
+## GitHub 贡献贪吃蛇
+
+在「主题设置 → 项目展示 → GitHub 贪吃蛇贡献热力图」开启组件并填写 GitHub 用户名，点击后台「更新贡献数据」，成功后保存主题设置。所有访客共享已保存的数据快照，前端不请求海外贡献接口，也不显示更新按钮。热力图位于项目统计下方，采用紧凑布局并展示账号头像。数据来自可更换的 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) 公共服务，不是 GitHub 官方 API；无需 Token 或 GitHub Actions。管理员再次更新并保存后才会覆盖旧快照，失败不覆盖。
+
+贡献色和蛇身颜色可分别设置亮暗配色，留空跟随博客现有主题色。动画引擎与 SVG 渲染器来自 [miccy/snake-evolution](https://github.com/miccy/snake-evolution)，其 MIT 许可证保留在 `templates/assets/js/snake-evolution/LICENSE`。系统开启减少动态效果时自动展示静态热力图。
+
+头像优先使用后台上传的附件，其次使用快照中的 GitHub 头像，最后使用站点 Logo。头像获取失败会单独提示，不影响贡献数据保存，也不会覆盖手动头像。贡献接口须允许跨域并返回 `contributions` 数组（包含 `date`、`count`、`level`）；升级后需在后台更新一次并保存。动画间隔越大，播放越慢。
+
+## 2.2.1 更新
+
+完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。文章侧边栏支持翻页时钟、小猫动画与作者媒体封面；手机和平板（宽度不超过 1024px）保留侧边栏 HTML，但不下载隐藏侧边栏的媒体和组件脚本。文章正文、封面和启用的页面壁纸仍按正常页面内容加载。
+
+头像优先使用后台上传的附件，其次使用快照中的 GitHub 头像，最后使用站点 Logo。头像获取失败会单独提示，不影响贡献数据保存，也不会覆盖手动头像。贡献接口须允许跨域并返回 `contributions` 数组（包含 `date`、`count`、`level`）；升级后需在后台更新一次并保存。动画间隔越大，播放越慢。
+
+## 2.2.1 更新
+
+完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。文章侧边栏支持翻页时钟、小猫动画与作者媒体封面；手机和平板（宽度不超过 1024px）保留侧边栏 HTML，但不下载隐藏侧边栏的媒体和组件脚本。文章正文、封面和启用的页面壁纸仍按正常页面内容加载。
+
 ## 许可
 
 本项目采用 [GNU General Public License v3.0](LICENSE) 开源。基于本项目进行二次开发时，请保留原项目的许可证和版权声明。

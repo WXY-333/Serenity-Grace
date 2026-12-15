@@ -141,6 +141,17 @@
   color: var(--color-text-muted);
 }
 
+/* The theme provides its own clear button; hide the browser's duplicate. */
+.links-search input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.links-search input[type="search"]::-ms-clear {
+  display: none;
+}
+
 .links-group-filters {
   display: flex;
   flex-wrap: wrap;
@@ -295,6 +306,39 @@
   width: 100%;
   min-width: 0;
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Static decoration: reuse the lazy-loaded logo without blur or animation. */
+.link-avatar-backdrop {
+  position: absolute;
+  z-index: 0;
+  top: -22.5%;
+  right: -8px;
+  width: 46%;
+  height: 145%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.10;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32%);
+  mask-image: linear-gradient(to right, transparent, #000 32%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.link-avatar-backdrop-fallback {
+  color: var(--color-accent);
+}
+
+img.link-avatar-backdrop + .link-avatar-backdrop-fallback {
+  display: none;
+}
+
+.link-card > .link-avatar-wrap,
+.link-card > .link-info,
+.link-card > .link-group-tag {
+  z-index: 1;
 }
 
 /* 分组标签 - 镂空效果 */
@@ -2072,4 +2116,65 @@ body.link-application-open {
   flex: 0 0 auto !important;
   margin: 0 !important;
   white-space: nowrap;
+}
+
+/* Phones: full-width controls, compact cards and a dialog that fits the screen. */
+@media (max-width: 768px) {
+  .links-hero-stats { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+  .links-filter-bar { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
+  .links-toolbar-actions {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100% !important;
+    max-width: 560px;
+    min-width: 0;
+    justify-self: center;
+    justify-content: center;
+    margin-inline: auto;
+  }
+  .links-toolbar-actions .links-search { flex: 1 1 0 !important; width: 100% !important; min-width: 0; height: 36px; }
+  .links-search input { min-width: 0; font-size: 16px; }
+  .links-toolbar-actions .links-apply-trigger { height: 36px; min-height: 36px; padding: 8px 14px; }
+  .links-board-stream .link-grid,
+  .links-board-minimal .link-grid { gap: 12px; }
+  .link-card { min-width: 0; padding: 14px; }
+  .link-avatar, .link-avatar-placeholder { width: 48px; height: 48px; }
+  .link-info { min-width: 0; }
+  .link-name { overflow-wrap: anywhere; }
+
+  .link-application-modal {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+  .link-application-dialog {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 20px;
+    overscroll-behavior: contain;
+  }
+  .link-application-dialog-header {
+    position: sticky;
+    top: -16px;
+    z-index: 2;
+    margin: -16px -16px 0;
+    padding: 10px 12px 10px 16px;
+    background: var(--color-bg-soft);
+  }
+  .link-application-close { width: 44px; height: 44px; flex-shrink: 0; }
+  .link-application-intro { font-size: 13px; line-height: 1.6; }
+  .link-application-site { padding: 10px; gap: 8px; }
+  .link-application-site-row { grid-template-columns: 42px minmax(0, 1fr) 32px; gap: 6px; }
+  .link-application-site-value { white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; }
+  .link-application-copy { width: 32px; height: 36px; }
+  .link-application-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .link-application-fields label { min-width: 0; font-size: 14px; }
+  .link-application-fields input, .link-application-fields textarea { font-size: 16px; box-sizing: border-box; }
+  .link-application-fields > label:not(.link-application-description-field) input { height: 44px; }
+  .link-application-captcha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: end; }
+  .link-application-captcha img { width: 128px !important; min-width: 128px; height: 44px !important; min-height: 44px; }
+  .link-application-captcha label input { height: 44px; }
+  .link-application-captcha .link-application-submit { grid-column: 1 / -1; width: 100%; min-height: 44px; font-size: 16px; }
 }

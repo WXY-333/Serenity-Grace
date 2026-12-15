@@ -50,16 +50,17 @@
   padding-bottom: var(--space-8);
 }
 
-.archive-layout > .archive-sidebar {
-  position: -webkit-sticky;
-  position: sticky;
-  top: calc(var(--header-height) + 16px);
-  align-self: start;
-}
-
+/* The article column grows with real entries so the sidebar has room to travel. */
 .archive-main {
   min-width: 0;
   min-height: 100vh;
+}
+
+.archive-layout > .archive-sidebar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: var(--sidebar-follow-top, calc(var(--header-height, 64px) + var(--space-4)));
+  align-self: start;
 }
 
 @media (max-width: 900px) {

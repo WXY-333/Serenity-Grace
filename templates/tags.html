@@ -81,11 +81,7 @@
                    class="chart-col"
                    th:attr="data-count=${tag.status.postCount},data-name=${tag.spec.displayName}">
                 <div class="col-bar">
-                  <div class="col-fill"
-                       th:if="${tag.spec.color != null}"
-                       th:style="|--bar-color: ${tag.spec.color};|"></div>
-                  <div class="col-fill"
-                       th:if="${tag.spec.color == null}"></div>
+                  <div class="col-fill"></div>
                 </div>
               </div>
               <div class="chart-tooltip" id="chart-tooltip">
@@ -104,8 +100,7 @@
              th:href="@{${tag.status.permalink}}"
              class="tag-chip"
              th:classappend="${iterStat.index < 3 ? 'chip-lg' : (iterStat.index < 7 ? 'chip-md' : 'chip-sm')}"
-             th:attr="data-name=${tag.spec.displayName}"
-             th:style="${tag.spec.color != null ? '--tag-color: ' + tag.spec.color + ';' : ''}">
+             th:attr="data-name=${tag.spec.displayName}">
             <span class="chip-dot"></span>
             <span th:text="${tag.spec.displayName}">标签</span>
             <span class="chip-count" th:text="${tag.status.postCount}">0</span>

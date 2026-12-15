@@ -37,7 +37,7 @@
       height = 140 * scale;
       shell.style.width = `${(combined ? panel.offsetWidth : card.clientWidth) / scale}px`;
     }
-    const radius = panel ? getComputedStyle(panel).borderTopRightRadius : '20px';
+    const radius = getComputedStyle(card).getPropertyValue('--radius-lg').trim() || '16px';
     card.style.borderRadius = radius;
     shell.style.borderRadius = `${parseFloat(radius) / scale}px`;
     card.style.setProperty('--aw-scale', scale);
@@ -53,6 +53,37 @@
   resize();
   const key = card.dataset.key, location = (card.dataset.location || '北京').trim();
   const abort = new AbortController();
+  let pressedDay = null, pressTimer, forecastPointerType;
+  function releaseForecastPress() {
+    clearTimeout(pressTimer);
+    pressedDay?.classList.remove('is-pressed');
+    pressedDay = null;
+  }
+  card.addEventListener('pointerdown', event => {
+    forecastPointerType = event.pointerType;
+    if (event.pointerType === 'mouse') return;
+    releaseForecastPress();
+    const button = event.target.closest('.aw-day');
+    if (!button) return;
+    pressedDay = button;
+    button.classList.add('is-pressed');
+  }, { signal: abort.signal });
+  // Capture release even when the carousel takes over or the finger leaves the button.
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    window.addEventListener(type, releaseForecastPress, { capture: true, signal: abort.signal });
+  }
+  card.addEventListener('click', event => {
+    if (!forecastPointerType || forecastPointerType === 'mouse' || combined?.classList.contains('is-dragging')) return;
+    const button = event.target.closest('.aw-day');
+    if (!button) return;
+    releaseForecastPress();
+    pressedDay = button;
+    button.classList.add('is-pressed');
+    pressTimer = setTimeout(releaseForecastPress, 300);
+  }, { signal: abort.signal });
+  card.addEventListener('pointerleave', releaseForecastPress, { signal: abort.signal });
+  window.addEventListener('blur', releaseForecastPress, { signal: abort.signal });
+  document.addEventListener('visibilitychange', releaseForecastPress, { signal: abort.signal });
   const scene = card.querySelector('.aw-scene');
   const pointerTilt = matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -105,6 +136,22 @@
     field('temperature').textContent = `${value.temperature}°C`;
     field('description').textContent = value.text;
   }
+  function forecastDate(offset = 0, zone = 'Asia/Shanghai') {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const part = type => parts.find(value => value.type === type).value;
+    const day = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + offset));
+    return day.toISOString().slice(0, 10);
+  }
+  function forecastZone(data) {
+    return data?.now?.location?.timezone || data?.daily?.location?.timezone || 'Asia/Shanghai';
+  }
+  function cacheIsCurrent(cached) {
+    if (!cached?.data || !Number.isFinite(cached.time)) return false;
+    const zone = forecastZone(cached.data);
+    const today = forecastDate(0, zone);
+    const savedDate = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(cached.time));
+    return savedDate === today && cached.data.daily?.daily?.[0]?.date === today;
+  }
   function render(data) {
     snapshot = data;
     const now = data.now;
@@ -122,12 +169,17 @@
     metrics.hidden = !metrics.childElementCount;
     const forecast = card.querySelector('.aw-forecast');
     forecast.replaceChildren();
-    (data.daily?.daily || []).slice(0, 3).forEach((day, i) => {
+    const zone = forecastZone(data);
+    const dates = [0, 1, 2].map(offset => forecastDate(offset, zone));
+    const days = dates.map(value => (data.daily?.daily || []).find(day => day.date === value));
+    days.forEach((day, i) => {
+      if (!day) return;
       const item = document.createElement('button');
       item.type = 'button'; item.className = 'aw-day' + (i === 0 ? ' is-active' : '');
       item.innerHTML = icon(day.code_day);
       const label = document.createElement('span'), temperature = document.createElement('strong');
-      label.textContent = i === 0 ? '今天' : new Date(day.date + 'T12:00:00').toLocaleDateString('zh-CN', { weekday: 'short' });
+      label.textContent = ['今天', '明天', '后天'][i];
+      item.dataset.date = day.date;
       temperature.textContent = `${day.low} / ${day.high}°`;
       item.append(label, temperature);
       item.setAttribute('aria-label', `${label.textContent}，${day.text_day}，${day.low}至${day.high}摄氏度`);
@@ -138,7 +190,7 @@
       }, { signal: abort.signal });
       forecast.append(item);
     });
-    status.hidden = !!data.now && !!data.daily;
+    status.hidden = !!data.now && days.every(Boolean);
     status.textContent = data.now ? '预报暂不可用，可稍后刷新' : '实时天气暂不可用';
   }
   async function request(endpoint) {
@@ -161,7 +213,7 @@
     if (!force) {
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey));
-        if (cached?.data) { render(cached.data); if (Date.now() - cached.time < 15 * 60 * 1000) return; }
+        if (cacheIsCurrent(cached)) { render(cached.data); if (Date.now() - cached.time < 15 * 60 * 1000) return; }
       } catch (_) { /* Cache is optional. */ }
     }
     busy = true;
@@ -186,6 +238,15 @@
       status.hidden = false; status.textContent = snapshot ? '更新失败，保留上次天气' : '获取失败，请检查地点、密钥或稍后重试';
     }
   }
+  let calendarDate = forecastDate();
+  const dayTimer = setInterval(() => {
+    const current = forecastDate(0, forecastZone(snapshot));
+    if (current !== calendarDate && !document.hidden) {
+      calendarDate = current;
+      if (snapshot) render(snapshot);
+      load(true);
+    }
+  }, 30000);
   load();
-  if (typeof window.__pjaxOnLeave === 'function') window.__pjaxOnLeave(() => { abort.abort(); observer.disconnect(); });
+  if (typeof window.__pjaxOnLeave === 'function') window.__pjaxOnLeave(() => { clearInterval(dayTimer); releaseForecastPress(); abort.abort(); observer.disconnect(); });
 })();

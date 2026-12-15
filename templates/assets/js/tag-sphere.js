@@ -219,6 +219,7 @@
 
   function initAll() {
     destroyAll();
+    if (!matchMedia('(min-width: 1025px)').matches) return;
     var roots = document.querySelectorAll('.widget-tags-sphere');
     Array.prototype.forEach.call(roots, function (root) {
       initOne(root);
@@ -250,6 +251,7 @@
   });
 
   // 入口：兼容首次加载与 PJAX 注入
+  (window.__pjaxPageInit = window.__pjaxPageInit || []).push(window.__tagSphereInit);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.__tagSphereInit);
   } else {

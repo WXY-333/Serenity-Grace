@@ -93,6 +93,7 @@
 .ring {
   fill: none;
   stroke-width: 12;
+  stroke: var(--color-accent);
   stroke-linecap: round;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -228,7 +229,7 @@
   width: 100%;
   border-radius: 18px;
   height: 0;
-  background: linear-gradient(to top, var(--bar-color, #ffffff), color-mix(in srgb, var(--bar-color, #ffffff) 60%, white));
+  background: linear-gradient(to top, var(--color-accent), color-mix(in srgb, var(--color-accent) 60%, white));
   transition: height 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
 }
 
@@ -293,25 +294,25 @@
   padding: 5px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--tag-color, #ffffff);
-  background: color-mix(in srgb, var(--tag-color, #ffffff) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tag-color, #ffffff) 20%, transparent);
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
   border-radius: 6px;
   white-space: nowrap;
   transition: all var(--duration-fast);
 }
 
 .tag-chip:hover {
-  background: color-mix(in srgb, var(--tag-color, #ffffff) 20%, transparent);
-  border-color: var(--tag-color, #ffffff);
-  color: var(--tag-color, #ffffff);
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .chip-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--tag-color, #ffffff);
+  background: var(--color-accent);
   flex-shrink: 0;
 }
 
@@ -326,34 +327,34 @@
 .chip-count {
   font-size: 10px;
   padding: 2px 7px;
-  background: color-mix(in srgb, var(--tag-color, #ffffff) 15%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
   border-radius: 6px;
-  color: var(--tag-color, #ffffff);
+  color: var(--color-accent);
   font-family: var(--font-mono);
 }
 
 .tag-chip:hover .chip-count {
-  background: var(--tag-color, #ffffff);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-text);
 }
 
 /* 联动高亮态 */
 .tag-chip.chip-highlight {
-  border-color: var(--tag-color, #ffffff);
-  color: var(--tag-color, #ffffff);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
   transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08),
-              0 0 0 1px var(--tag-color, #ffffff);
+              0 0 0 1px var(--color-accent);
 }
 
 .tag-chip.chip-highlight .chip-dot {
   opacity: 1;
-  box-shadow: 0 0 6px var(--tag-color, #ffffff);
+  box-shadow: 0 0 6px var(--color-accent);
 }
 
 .tag-chip.chip-highlight .chip-count {
-  background: var(--tag-color, #ffffff);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-text);
 }
 
 /* 空状态 */
@@ -530,6 +531,7 @@
 }
 
 .category-icon {
+  color: var(--color-accent);
   width: 44px;
   height: 44px;
   display: flex;

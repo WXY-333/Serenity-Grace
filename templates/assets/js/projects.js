@@ -642,6 +642,7 @@ async function loadProjects() {
     const list = document.createElement('div');
 
     section.className = 'projects-category-section';
+    section.dataset.projectOwners = Array.from(new Set(items.map(item => item.ownerType))).join(' ');
     section.setAttribute('data-aos', 'fade-up');
     section.setAttribute('data-aos-delay', String(groupIndex * 60));
     heading.className = 'projects-category-heading';
@@ -668,7 +669,7 @@ function loadProjectsInit() {
     });
   }
   window.requestAnimationFrame(function () {
-    loadProjects();
+    loadProjects().finally(() => document.dispatchEvent(new CustomEvent('projects:rendered')));
   });
 }
 

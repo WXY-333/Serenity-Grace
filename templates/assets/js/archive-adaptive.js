@@ -37,9 +37,13 @@
   controls.append(previous, current, next);
   function render() {
     if (!cards || !desktop.matches || !main.isConnected) return;
-    const pages = Math.ceil(cards.length / count);
+    // A gap of up to two article rows is acceptable. Only fold the last
+    // page into its predecessor when it would leave a larger empty column.
+    const remainder = cards.length % count;
+    const mergeLastPage = remainder > 0 && count - remainder > 2;
+    const pages = Math.max(1, Math.ceil(cards.length / count) - (mergeLastPage ? 1 : 0));
     page = Math.min(page, pages - 1);
-    const selected = cards.slice(page * count, (page + 1) * count);
+    const selected = cards.slice(page * count, page === pages - 1 ? cards.length : (page + 1) * count);
     selected.forEach(card => {
       // Imported markup is inert: only reuse article cards, never remote scripts.
       card.removeAttribute('data-aos');
@@ -62,6 +66,8 @@
     const height = first.getBoundingClientRect().height;
     if (!height) return;
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    // Fill to the actual sidebar height with real entries, without adding
+    // a second allowance for the distance it travels during scrolling.
     const target = sidebar.getBoundingClientRect().height;
     const nextCount = Math.min(cards.length, Math.max(1, Math.ceil((target + gap) / (height + gap))));
     if (nextCount !== count) {
@@ -116,7 +122,7 @@
       });
       cards = Array.from(unique.values());
       // Keep the same article near the start when opening a server-rendered page directly.
-      const offset = Math.max(0, cards.indexOf(originalCards[0]));
+      const offset = Math.max(0, cards.findIndex(card => card.getAttribute('href') === originalCards[0].getAttribute('href')));
       page = Math.floor(offset / count);
       fit();
     } catch (error) {
@@ -127,6 +133,8 @@
   }
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
   observer?.observe(sidebar);
+  // The sidebar travel room changed: refill the column with real entries.
+  main.addEventListener('serenity:sidebar-follow-reserve', schedule);
   function onResize() {
     if (desktop.matches) {
       if (cards) schedule(); else load();

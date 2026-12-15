@@ -110,15 +110,15 @@
   <script th:src="@{/assets/js/lightbox.js}" defer></script>
   <script th:inline="javascript">window.__showHeadingIcons = /*[[${theme.config.post != null && theme.config.post.headingIconsConfig != null && theme.config.post.headingIconsConfig.showHeadingIcons != null ? theme.config.post.headingIconsConfig.showHeadingIcons : true}]]*/ true;</script>
   <script th:src="@{/assets/js/post.js}" defer></script>
-  <script th:src="@{/assets/js/tag-sphere.js}" defer></script>
+  <script type="module" th:src="@{/assets/js/post-sidebar-loader.js}"></script>
   <!-- 阅读进度条 -->
   <div class="reading-progress-bar" id="reading-progress-bar"></div>
 
   <!-- 背景壁纸 -->
   <th:block th:if="${theme.config.post != null and theme.config.post.backgroundConfig != null and theme.config.post.backgroundConfig.enableBackground}">
-    <div class="post-bg-wallpaper" 
+    <div class="post-bg-wallpaper"
          th:style="'--blur: ' + ${theme.config.post.backgroundConfig.backgroundBlur != null ? theme.config.post.backgroundConfig.backgroundBlur : 3} + 'px'">
-      <img id="bg-wallpaper-img" alt="背景壁纸" 
+      <img id="bg-wallpaper-img" alt="背景壁纸"
            th:data-api="${theme.config.post.backgroundConfig.backgroundApi ?: 'https://api.elaina.cat/random'}"
            th:data-api-mobile="${theme.config.post.backgroundConfig.backgroundApiMobile}" />
     </div>
@@ -126,7 +126,7 @@
       (function() {
         var img = document.getElementById('bg-wallpaper-img');
         if (!img) return;
-        
+
         var api = img.getAttribute('data-api');
         var apiMobile = img.getAttribute('data-api-mobile');
         var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -139,7 +139,7 @@
         var currentSession = sessionStorage.getItem(sessionKey);
 
         var finalUrl = (cachedUrl && currentSession) ? cachedUrl : currentApi;
-        
+
         function markLoaded() {
           img.classList.add('loaded');
           document.body.classList.add('has-bg-wallpaper');
@@ -208,7 +208,7 @@
       </div>
       <!-- 右下角分类和标签 -->
       <div class="post-hero-tags">
-        <a class="post-hero-category-link" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}" 
+        <a class="post-hero-category-link" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}"
            th:href="${post.categories[0].status.permalink}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           <span th:text="${post.categories[0].spec.displayName}">分类</span>
@@ -326,9 +326,9 @@
 
           <div class="post-tags" th:if="${post.tags != null and not #lists.isEmpty(post.tags)}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            <a th:each="tag : ${post.tags}" 
-               th:href="@{${tag.status.permalink}}" 
-               class="tag" 
+            <a th:each="tag : ${post.tags}"
+               th:href="@{${tag.status.permalink}}"
+               class="tag"
                th:text="${tag.spec.displayName}">标签</a>
           </div>
 
@@ -396,6 +396,12 @@
           <th:block th:with="sidebarOrder = ${theme.config.post != null && theme.config.post.sidebarOrder != null ? theme.config.post.sidebarOrder : null}">
             <th:block th:if="${sidebarOrder != null}">
               <th:block th:each="item : ${sidebarOrder}">
+                <div th:if="${item.component == 'clock' && item.enabled}" class="sidebar-widget sidebar-flip-clock">
+                  <th:block th:replace="~{modules/flip-clock :: clock}" />
+                </div>
+                <div th:if="${item.component == 'cat' && item.enabled}" class="sidebar-widget sidebar-cat">
+                  <th:block th:replace="~{modules/cat-tap :: cat(item=${item})}" />
+                </div>
                 <div th:if="${item.component == 'toc' && item.enabled}" class="sidebar-widget">
                   <div class="widget-header">
                     <svg class="widget-icon" viewBox="0 0 1024 1024" fill="currentColor">
@@ -409,10 +415,14 @@
                   </nav>
                 </div>
 
-                <div th:if="${item.component == 'author' && item.enabled}" class="sidebar-widget" 
+                <div th:if="${item.component == 'author' && item.enabled}" class="sidebar-widget" th:classappend="${!#strings.isEmpty(item.authorCover) ? 'has-author-cover' : ''}"
                      th:with="ownerName = ${post.owner != null ? post.owner.name : null},
                               authorPosts = ${ownerName != null ? postFinder.listByOwner(1, 1000, ownerName) : null},
                               siteStats = ${siteStatsFinder.getStats()}">
+                  <div class="author-card-cover" th:if="${!#strings.isEmpty(item.authorCover)}"
+                       th:style="|--author-cover-opacity:${item.authorCoverOpacity != null ? item.authorCoverOpacity : 100}%;--author-cover-blur:${item.authorCoverBlur != null ? item.authorCoverBlur : 0}px;|">
+                    <img th:attr="data-sidebar-src=${item.authorCover}" alt="" loading="lazy" decoding="async" />
+                  </div>
                   <div class="widget-header">
                     <svg class="widget-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -422,9 +432,11 @@
                     <span class="widget-title">关于作者</span>
                   </div>
                   <div class="widget-author">
-                    <img class="author-avatar" 
-                         th:src="${post.owner != null && post.owner.avatar != null && !#strings.isEmpty(post.owner.avatar) ? post.owner.avatar : (site.logo ?: '/themes/theme-Serenity/assets/public/logo.webp')}" 
+                    <span class="author-avatar-frame" th:classappend="${item.authorAvatarRainbow == true ? 'author-avatar-rainbow' : ''}">
+                    <img class="author-avatar"
+                         th:attr="data-sidebar-src=${post.owner != null && post.owner.avatar != null && !#strings.isEmpty(post.owner.avatar) ? post.owner.avatar : (site.logo ?: '/themes/theme-Serenity/assets/public/logo.webp')}"
                          th:alt="${post.owner != null ? post.owner.displayName : (theme.config.basic != null and theme.config.basic.siteInfo != null ? theme.config.basic.siteInfo.author : 'Author')}" />
+                    </span>
                     <div class="author-info">
                       <a class="author-name-link" th:href="@{/about}" href="/about">
                         <h4 class="author-name" th:text="${post.owner != null ? post.owner.displayName : (theme.config.basic != null and theme.config.basic.siteInfo != null and theme.config.basic.siteInfo.author != null ? theme.config.basic.siteInfo.author : 'Administrator')}">Administrator</h4>
@@ -475,9 +487,7 @@
                       </li>
                     </th:block>
                     <th:block th:if="${#lists.isEmpty(postFinder.list(1, relatedCount).items)}">
-                      <li><span class="widget-link-placeholder">React Server Components 深入理解</span></li>
-                      <li><span class="widget-link-placeholder">TypeScript 5.0 新特性详解</span></li>
-                      <li><span class="widget-link-placeholder">Tailwind CSS 构建 UI 组件</span></li>
+                      <li><span class="widget-link-placeholder">暂无推荐文章</span></li>
                     </th:block>
                   </ul>
                 </div>
@@ -493,9 +503,9 @@
                   </div>
                   <div class="widget-tags widget-tags-sphere">
                     <th:block th:if="${not #lists.isEmpty(tagFinder.listAll())}">
-                      <a th:each="tag : ${tagFinder.listAll()}" 
-                         th:href="@{${tag.status.permalink}}" 
-                         class="widget-tag" 
+                      <a th:each="tag : ${tagFinder.listAll()}"
+                         th:href="@{${tag.status.permalink}}"
+                         class="widget-tag"
                          th:text="${tag.spec.displayName}">标签</a>
                     </th:block>
                     <th:block th:if="${#lists.isEmpty(tagFinder.listAll())}">
@@ -523,7 +533,7 @@
                 </nav>
               </div>
 
-              <div class="sidebar-widget" 
+              <div class="sidebar-widget"
                    th:with="ownerName = ${post.owner != null ? post.owner.name : null},
                             authorPosts = ${ownerName != null ? postFinder.listByOwner(1, 1000, ownerName) : null},
                             siteStats = ${siteStatsFinder.getStats()}">
@@ -536,8 +546,8 @@
                   <span class="widget-title">关于作者</span>
                 </div>
                 <div class="widget-author">
-                  <img class="author-avatar" 
-                       th:src="${post.owner != null && post.owner.avatar != null && !#strings.isEmpty(post.owner.avatar) ? post.owner.avatar : (site.logo ?: '/themes/theme-Serenity/assets/public/logo.webp')}" 
+                  <img class="author-avatar"
+                       th:attr="data-sidebar-src=${post.owner != null && post.owner.avatar != null && !#strings.isEmpty(post.owner.avatar) ? post.owner.avatar : (site.logo ?: '/themes/theme-Serenity/assets/public/logo.webp')}"
                        th:alt="${post.owner != null ? post.owner.displayName : theme.config.basic.siteInfo.author}" />
                   <div class="author-info">
                     <a class="author-name-link" th:href="@{/about}" href="/about">
@@ -589,9 +599,7 @@
                     </li>
                   </th:block>
                   <th:block th:if="${#lists.isEmpty(postFinder.list(1, relatedCount).items)}">
-                    <li><span class="widget-link-placeholder">React Server Components 深入理解</span></li>
-                    <li><span class="widget-link-placeholder">TypeScript 5.0 新特性详解</span></li>
-                    <li><span class="widget-link-placeholder">Tailwind CSS 构建 UI 组件</span></li>
+                    <li><span class="widget-link-placeholder">暂无推荐文章</span></li>
                   </th:block>
                 </ul>
               </div>
@@ -607,9 +615,9 @@
                 </div>
                 <div class="widget-tags widget-tags-sphere">
                   <th:block th:if="${not #lists.isEmpty(tagFinder.listAll())}">
-                    <a th:each="tag : ${tagFinder.listAll()}" 
-                       th:href="@{${tag.status.permalink}}" 
-                       class="widget-tag" 
+                    <a th:each="tag : ${tagFinder.listAll()}"
+                       th:href="@{${tag.status.permalink}}"
+                       class="widget-tag"
                        th:text="${tag.spec.displayName}">标签</a>
                   </th:block>
                   <th:block th:if="${#lists.isEmpty(tagFinder.listAll())}">

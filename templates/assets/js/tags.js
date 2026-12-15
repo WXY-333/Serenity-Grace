@@ -81,7 +81,6 @@ function initRings() {
 
   top4.forEach(function(tag, i) {
     var r = radii[i];
-    var color = tag.color || '#ffffff';
     var circumference = 2 * Math.PI * r;
     var ratio = tag.count / total;
     var fillRatio = Math.max(0.15, Math.min(0.85, ratio));
@@ -92,12 +91,10 @@ function initRings() {
     circle.setAttribute('cy', '120');
     circle.setAttribute('r', r);
     circle.setAttribute('class', 'ring');
-    circle.style.stroke = color;
     circle.style.strokeDasharray = circumference;
     circle.style.strokeDashoffset = offset;
     circle.dataset.name = tag.name;
     circle.dataset.count = tag.count;
-    circle.dataset.color = color;
     svg.appendChild(circle);
   });
 }
@@ -129,7 +126,7 @@ function initRingTooltips() {
     ring.addEventListener('mouseenter', function() {
       var name = ring.dataset.name;
       var count = ring.dataset.count;
-      var color = ring.dataset.color || ring.style.stroke || '#5B8FF9';
+      var color = getComputedStyle(ring).stroke;
       tooltip.querySelector('.tooltip-dot').style.background = color;
       tooltip.querySelector('.tooltip-name').textContent = name;
       tooltip.querySelector('.tooltip-count').textContent = count + ' 篇';

@@ -37,6 +37,7 @@
   <main class="main">
     <!-- PJAX：页面脚本置于 content 内，随局部刷新重新执行 -->
     <script th:src="@{/assets/js/projects.js}" defer></script>
+    <script type="module" th:src="@{/assets/js/projects-snake.js}"></script>
     <div class="container">
       <section class="projects-page">
         <div class="projects-header" data-aos="fade-up">
@@ -69,6 +70,23 @@
             </div>
           </div>
         </div>
+
+        <section class="projects-snake" id="projectsSnake" th:if="${theme.config.projects?.contributionSnake?.enabled == true}" aria-label="GitHub 贡献热力图">
+          <div class="projects-snake-config" hidden
+               th:attr="data-username=${theme.config.projects?.contributionSnake?.username},data-avatar=${theme.config.projects?.contributionSnake?.avatar},data-site-logo=${site.logo},data-snapshot=${theme.config.projects?.contributionSnake?.snapshot},data-frame-delay=${theme.config.projects?.contributionSnake?.frameDelay},data-light-color=${theme.config.projects?.contributionSnake?.lightColor},data-dark-color=${theme.config.projects?.contributionSnake?.darkColor},data-light-snake-color=${theme.config.projects?.contributionSnake?.lightSnakeColor},data-dark-snake-color=${theme.config.projects?.contributionSnake?.darkSnakeColor}"></div>
+          <div class="projects-snake-heading">
+            <div class="projects-snake-caption">
+              <h2 th:text="${theme.config.projects?.contributionSnake?.title ?: '代码投喂日记'}">代码投喂日记</h2>
+              <span class="projects-snake-summary">贡献记录准备中</span>
+            </div>
+            <a class="projects-snake-account" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+          <div class="projects-snake-chart" role="img" aria-label="最近一年 GitHub 贡献，贪吃蛇会吃掉方块并逐渐变长"></div>
+          <div class="projects-snake-footer">
+            <span class="projects-snake-streaks">把日常，写进代码里</span>
+            <span class="projects-snake-legend" aria-label="贡献数量从少到多">少 <i></i><i></i><i></i><i></i><i></i> 多</span>
+          </div>
+        </section>
 
         <div class="projects-grid" id="projectsGrid" data-aos="fade-up" data-aos-delay="100">
           <div class="projects-loading" id="projectsLoading">

@@ -1,0 +1,56 @@
+MIT License
+
+Copyright (c) 2025 Miccy (Milos Macek)
+
+================================================================================
+ATTRIBUTION AND PROJECT RELATIONSHIP
+================================================================================
+
+This project ("Snake Evolution") was inspired by the original snake contribution
+graph concept by Platane (Arthur Brongniart) - https://github.com/Platane/snk
+
+However, Snake Evolution is NOT a fork. It is a complete independent rewrite
+with the following key differences:
+
+ORIGINAL CONCEPT (Platane/snk):
+- Original snake eating contributions idea
+- Basic pathfinding implementation
+- Single rendering approach
+
+SNAKE EVOLUTION (this project):
+- Complete rewrite in TypeScript with modern stack (Bun, monorepo)
+- Brand new pathfinding engine with priority-based hunting algorithm
+- Entirely new SMIL-based renderer with advanced animations
+- 7 custom themes (github-dark, github-light, ocean, sunset, neon-gamer,
+  cypherpunk, glass) - all original design
+- CLI tool with zero-install npm package support
+- GitHub Action with extended customization options
+- Modular architecture with separate engine, renderer, and theme packages
+
+The only shared concept is "snake eats GitHub contributions". Everything else
+(code, implementation, algorithms, themes, architecture) is original work.
+
+Original work Copyright (c) Platane (Arthur Brongniart)
+Modifications and new implementation Copyright (c) 2025 Miccy (Milos Macek)
+
+================================================================================
+MIT LICENSE TERMS
+================================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

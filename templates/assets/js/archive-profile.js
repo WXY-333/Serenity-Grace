@@ -3,6 +3,23 @@
   var card = document.querySelector('.archive-profile');
   if (!card || card.dataset.profileReady) return;
   card.dataset.profileReady = 'true';
+  if (card.querySelector('.author-avatar-rainbow')) {
+    var desktop = matchMedia('(min-width: 1025px)');
+    var rainbowHref = new URL('../css/author-avatar-rainbow.css', document.currentScript.src).href;
+    function loadRainbow() {
+      if (!desktop.matches || !card.isConnected) return;
+      if (Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(function (link) { return link.href === rainbowHref; })) return;
+      var style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = rainbowHref;
+      document.head.appendChild(style);
+    }
+    loadRainbow();
+    desktop.addEventListener('change', loadRainbow);
+    if (typeof window.__pjaxOnLeave === 'function') window.__pjaxOnLeave(function () {
+      desktop.removeEventListener('change', loadRainbow);
+    });
+  }
   var button = card.querySelector('.archive-profile-toggle');
   var social = card.querySelector('.archive-profile-social');
   var links = Array.from(social.querySelectorAll('a'));

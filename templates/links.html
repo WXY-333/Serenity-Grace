@@ -94,6 +94,22 @@
                         data-link-desc=${link.spec.description},
                         data-link-cover=${link.spec.cover},
                         data-link-group=${groupName}">
+              <img th:if="${link.spec.logo}"
+                   class="link-avatar-backdrop"
+                   th:src="${link.spec.logo}"
+                   alt=""
+                   aria-hidden="true"
+                   loading="lazy"
+                   decoding="async"
+                   referrerpolicy="no-referrer"
+                   onerror="this.onerror=null;this.style.display='none';if(this.nextElementSibling){this.nextElementSibling.style.display='block';}" />
+              <svg class="link-avatar-backdrop link-avatar-backdrop-fallback"
+                   viewBox="0 0 1024 1024"
+                   xmlns="http://www.w3.org/2000/svg"
+                   aria-hidden="true"
+                   focusable="false">
+                <path fill="currentColor" d="M938.666667 512v307.456a73.685333 73.685333 0 0 1-106.666667 65.877333 123.349333 123.349333 0 0 0-123.562667 7.68 123.392 123.392 0 0 1-136.874666 0l-15.061334-9.984a80.256 80.256 0 0 0-89.002666 0l-15.061334 10.026667a123.392 123.392 0 0 1-136.874666 0 123.349333 123.349333 0 0 0-123.605334-7.68A73.685333 73.685333 0 0 1 85.333333 819.413333V512C85.333333 276.352 276.352 85.333333 512 85.333333s426.666667 191.018667 426.666667 426.666667zM403.072 614.314667a32 32 0 1 0-38.144 51.370666A246.016 246.016 0 0 0 512 714.666667a246.016 246.016 0 0 0 147.072-48.981334 32 32 0 1 0-38.144-51.370666A182.058667 182.058667 0 0 1 512 650.666667a182.058667 182.058667 0 0 1-108.928-36.352zM682.666667 405.333333c0-35.328-19.114667-64-42.666667-64s-42.666667 28.672-42.666667 64 19.114667 64 42.666667 64 42.666667-28.672 42.666667-64zM384 469.333333c23.552 0 42.666667-28.672 42.666667-64S407.552 341.333333 384 341.333333s-42.666667 28.672-42.666667 64 19.114667 64 42.666667 64z"/>
+              </svg>
               <div class="link-avatar-wrap">
                 <img th:if="${link.spec.logo}" 
                      class="link-avatar" 
@@ -208,6 +224,11 @@
           <span class="link-application-site-value" th:attr="data-copy-value=${(lc == null or #strings.isEmpty(lc.ownerDescription)) ? (theme.config.basic != null and theme.config.basic.siteInfo != null and theme.config.basic.siteInfo.description != null ? theme.config.basic.siteInfo.description : site.subtitle) : lc.ownerDescription}" th:text="${(lc == null or #strings.isEmpty(lc.ownerDescription)) ? (theme.config.basic != null and theme.config.basic.siteInfo != null and theme.config.basic.siteInfo.description != null ? theme.config.basic.siteInfo.description : site.subtitle) : lc.ownerDescription}">本站描述</span>
           <button type="button" class="link-application-copy" onclick="copyApplicationValue(this)" aria-label="复制站点描述" title="复制"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         </div>
+        <div class="link-application-site-row" th:if="${lc != null and !#strings.isEmpty(#strings.trim(lc.ownerRss))}">
+          <span class="link-application-site-label">RSS</span>
+          <span class="link-application-site-value" data-normalize-url th:attr="data-copy-value=${#strings.trim(theme.config.links.linksConfig.ownerRss)}" th:text="${#strings.trim(theme.config.links.linksConfig.ownerRss)}">RSS 订阅地址</span>
+          <button type="button" class="link-application-copy" onclick="copyApplicationValue(this)" aria-label="复制 RSS 订阅地址" title="复制"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        </div>
       </div>
       <form class="link-application-form" method="post" th:action="@{/links/apply/submit}" onsubmit="return submitLinkApplication(event, this)">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
@@ -295,7 +316,10 @@
     modal.hidden = false;
     document.body.classList.add('link-application-open');
     document.querySelector('.links-apply-trigger')?.setAttribute('aria-expanded', 'true');
-    modal.querySelector('input[name="url"]')?.focus();
+    // Keep the keyboard closed until a phone visitor chooses a field.
+    var initialFocus = matchMedia('(max-width: 768px)').matches
+      ? modal.querySelector('.link-application-close') : modal.querySelector('input[name="url"]');
+    initialFocus?.focus({ preventScroll: true });
   }
 
   function toggleLinkApplication() { openLinkApplication(); }

@@ -30,7 +30,7 @@ def add_file(archive: ZipFile, path: Path) -> None:
 
 
 with ZipFile(OUTPUT, "w") as archive:
-    for name in ("theme.yaml", "settings.yaml", "templates", "LICENSE", "README.md"):
+    for name in ("theme.yaml", "settings.yaml", "templates", "LICENSE", "README.md", "CHANGELOG.md"):
         path = ROOT / name
         if path.is_dir():
             add_directory(archive, path)

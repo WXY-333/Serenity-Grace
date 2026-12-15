@@ -313,11 +313,10 @@ spec:
               label: 图标类名
               placeholder: "fa-solid fa-folder"
               help: Font Awesome 图标，如 fa-solid fa-code
-            - $formkit: text
+            - $formkit: color
               name: color
               label: 图标颜色
-              placeholder: "#FF6B6B"
-              help: 颜色如 #FF6B6B
+              help: 留空跟随当前亮暗模式的自定义主题色。
         - $formkit: group
           name: loginSettings
           label: 登录设置
@@ -846,7 +845,78 @@ spec:
                   value: related
                 - label: 热门标签
                   value: tags
+                - label: 翻页时钟
+                  value: clock
+                - label: 小猫拍桌子
+                  value: cat
               help: 选择侧边栏组件类型
+            - $formkit: switch
+              name: authorAvatarRainbow
+              label: 显示头像彩色边框
+              if: $value.component == 'author'
+              preserve: true
+              value: false
+              help: 圆形四色边框，每 4 秒旋转一圈；手机和平板不加载动效样式。
+            - $formkit: attachment
+              name: authorCover
+              label: 作者卡片封面
+              if: $value.component == 'author'
+              preserve: true
+              accepts:
+                - image/*
+                - video/mp4
+                - video/webm
+              help: 支持图片、GIF 动图和 MP4/WebM 视频，自适应填充；视频静音循环播放，留空保留原来的作者卡片。
+            - $formkit: range
+              name: authorCoverOpacity
+              label: 封面不透明度（0–100%）
+              if: $value.component == 'author'
+              preserve: true
+              value: 100
+              min: 0
+              max: 100
+              step: 1
+              __raw__sectionsSchema:
+                label:
+                  children: "$: $label + ' · ' + $_value + '%'"
+                input:
+                  attrs:
+                    data-author-cover-range: "true"
+                    style: "$: '--author-range-progress: ' + ($_value * 1) + '%; accent-color: #087cfc;'"
+                help:
+                  children:
+                    - $help
+                    - $el: style
+                      children: &authorRangeStyle |
+                        input[data-author-cover-range] { appearance: none !important; width: 100%; height: 8px; border: 0; border-radius: 999px; background: transparent !important; cursor: pointer; }
+                        input[data-author-cover-range]::-webkit-slider-runnable-track { height: 8px; border: 0; border-radius: 999px; background: linear-gradient(to right, #087cfc 0%, #087cfc var(--author-range-progress), #e5e7eb var(--author-range-progress), #e5e7eb 100%) !important; }
+                        input[data-author-cover-range]::-webkit-slider-thumb { appearance: none !important; width: 20px; height: 20px; margin-top: -6px; border: 0; border-radius: 50%; background: #087cfc !important; }
+                        input[data-author-cover-range]::-moz-range-track { height: 8px; border: 0; border-radius: 999px; background: #e5e7eb; }
+                        input[data-author-cover-range]::-moz-range-progress { height: 8px; border-radius: 999px; background: #087cfc; }
+                        input[data-author-cover-range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #087cfc; }
+              help: 向左更透明，向右更清晰可见。
+            - $formkit: range
+              name: authorCoverBlur
+              label: 封面模糊度（0–20px）
+              if: $value.component == 'author'
+              preserve: true
+              value: 0
+              min: 0
+              max: 20
+              step: 1
+              __raw__sectionsSchema:
+                label:
+                  children: "$: $label + ' · ' + $_value + 'px'"
+                input:
+                  attrs:
+                    data-author-cover-range: "true"
+                    style: "$: '--author-range-progress: ' + ($_value * 5) + '%; accent-color: #087cfc;'"
+                help:
+                  children:
+                    - $help
+                    - $el: style
+                      children: *authorRangeStyle
+              help: 0 为原图，向右增加模糊。
             - $formkit: checkbox
               name: enabled
               label: 启用
@@ -1269,6 +1339,11 @@ spec:
               label: 显示个人信息卡片
               value: true
               help: 使用 Halo Logo、首页昵称和签名；展开社交链接中前五个有效联系方式。可在上方顺序列表添加并拖动排序。
+            - $formkit: switch
+              name: showAvatarRainbow
+              label: 显示头像彩色边框
+              value: false
+              help: 2px 四色旋转边框，手机和平板不加载动效样式。
         - $formkit: group
           name: activityCalendarConfig
           label: 归档活动日历
@@ -2113,6 +2188,121 @@ spec:
     - group: projects
       label: 项目展示
       formSchema:
+        - $formkit: group
+          name: contributionSnake
+          label: GitHub 贪吃蛇贡献热力图
+          children:
+            - $formkit: switch
+              id: projects_snake_enabled
+              name: enabled
+              label: 前端显示贡献热力图
+              value: false
+              help: 显示在项目数量、Stars、Forks 统计下方，项目卡片列表上方。
+            - $formkit: text
+              name: username
+              id: projects_snake_username
+              key: projects_snake_username
+              label: GitHub 用户名
+              if: $get(projects_snake_enabled).value
+              placeholder: octocat
+              help: 填写账号名，不是个人主页网址。获取最近一年的真实公开贡献记录，无需 Token。
+            - $formkit: text
+              name: title
+              label: 热力图标题
+              key: projects_snake_title
+              if: $get(projects_snake_enabled).value
+              value: 代码投喂日记
+            - $formkit: attachment
+              name: avatar
+              id: projects_snake_avatar
+              key: projects_snake_avatar
+              label: 头像
+              if: $get(projects_snake_enabled).value
+              preserve: true
+              accepts:
+                - image/*
+              help: 从 Halo 附件库上传或选择头像。优先使用此头像；留空使用获取到的 GitHub 头像，获取失败则使用站点头像。
+            - $formkit: text
+              name: apiUrl
+              id: projects_snake_api
+              key: projects_snake_api
+              label: 贡献数据接口
+              if: $get(projects_snake_enabled).value
+              value: https://github-contributions-api.jogruber.de/v4/{username}?y=last
+              help: 默认通过开源 GitHub Contributions API 公共服务读取真实数据，可换自建服务。保留 {username} 占位符，须允许跨域并返回 contributions 数组（date、count、level）。不要填写密钥。
+            - $formkit: textarea
+              name: snapshot
+              id: projects_snake_snapshot
+              key: projects_snake_snapshot
+              preserve: true
+              sectionsSchema:
+                outer:
+                  attrs:
+                    style: "display: none;"
+            - $el: div
+              if: $get(projects_snake_enabled).value
+              attrs:
+                style: "margin: 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;"
+              children:
+                - $el: button
+                  attrs:
+                    type: button
+                    data-custom-avatar: $get(projects_snake_avatar).value
+                    style: "padding: 9px 16px; border: 1px solid #d4dce8; border-radius: 8px; background: #fff; color: #2563eb; cursor: pointer;"
+                    onclick: "import('/themes/theme-Serenity/assets/js/projects-snake-admin.js?v=20261130-4').then(m => m.updateContributions(this)).catch(() => { const s = this.parentElement.querySelector('[role=status]'); s.textContent = '无法加载更新模块，请刷新后台重试。'; s.style.color = '#dc3545'; setTimeout(() => { s.textContent = ''; }, 4000); })"
+                  children: 更新贡献数据
+                - $el: span
+                  attrs:
+                    role: status
+                    aria-live: polite
+                    style: "font-size: 13px; color: #64748b;"
+                  children: 获取成功后点击主题设置的“保存”。所有访客读取同一份数据，前端不会请求海外贡献接口；下次在此手动更新后覆盖。
+            - $formkit: number
+              name: frameDelay
+              key: projects_snake_frame_delay
+              label: 动画步进间隔（毫秒）
+              if: $get(projects_snake_enabled).value
+              value: 100
+              min: 40
+              max: 400
+              help: 数值越大移动越慢，蛇会随着吃掉贡献方块逐渐变长。
+            - $el: div
+              if: $get(projects_snake_enabled).value
+              attrs:
+                style: "display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px;"
+              children:
+                - $formkit: color
+                  name: lightColor
+                  sectionsSchema: &snakeColorSections
+                    outer:
+                      attrs:
+                        style: "margin: 0; padding: 0; border: 0; min-width: 0; align-self: start;"
+                  label: 亮色模式贡献色
+                  preserve: true
+                  help: 自动生成由浅到深的四级热力图颜色。没有选择时默认跟随主题的亮色模式主题色。
+                - $formkit: color
+                  name: lightSnakeColor
+                  sectionsSchema: *snakeColorSections
+                  label: 亮色模式蛇身颜色
+                  preserve: true
+                  help: 没有选择时默认跟随亮色模式文字色。
+            - $el: div
+              if: $get(projects_snake_enabled).value
+              attrs:
+                style: "display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px;"
+              children:
+                - $formkit: color
+                  name: darkColor
+                  sectionsSchema: *snakeColorSections
+                  label: 暗色模式贡献色
+                  preserve: true
+                  help: 自动生成由浅到深的四级热力图颜色。没有选择时默认跟随主题的暗色模式主题色。
+                - $formkit: color
+                  name: darkSnakeColor
+                  sectionsSchema: *snakeColorSections
+                  label: 暗色模式蛇身颜色
+                  preserve: true
+                  help: 没有选择时默认跟随暗色模式文字色。
         - $formkit: repeater
           name: githubRepos
           label: GitHub 项目列表
@@ -2276,6 +2466,12 @@ spec:
               value: ""
               placeholder: "例如：https://example.com"
               help: 友链申请区域显示的站点链接，留空则使用系统站点地址
+            - $formkit: text
+              name: ownerRss
+              if: $get(links_enabled).value
+              label: RSS 订阅地址
+              value: ""
+              help: 填写后在申请友链的本站信息中显示，支持点击复制；留空不显示。
             - $formkit: attachment
               name: ownerAvatar
               if: $get(links_enabled).value

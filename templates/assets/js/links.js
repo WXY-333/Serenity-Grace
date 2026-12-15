@@ -836,8 +836,9 @@ function initLinksPage() {
     function ready() {
       window.clearTimeout(coverTimer);
       if (coverCard !== card) return;
+      image.onload = null;
+      image.onerror = null;
       coverCache.add(src);
-      image.src = src;
       image.alt = (card.getAttribute('data-link-name') || '博客') + '首页预览';
       image.hidden = false;
       loading.hidden = true;

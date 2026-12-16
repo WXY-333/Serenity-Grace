@@ -37,20 +37,33 @@
   <main class="main">
     <!-- PJAX：页面脚本置于 content 内，随局部刷新重新执行 -->
     <script th:src="@{/assets/js/lightbox.js}" defer></script>
+    <script th:src="@{/assets/js/moments-page.js}" defer></script>
     <div class="container">
-      <section class="moments-page" th:with="momentsResult = ${momentFinder != null ? momentFinder.list(1, 9999) : null}">
+      <section class="moments-page" th:with="requestedPage=${param['page'] != null and not #lists.isEmpty(param['page']) and param['page'][0].matches('[1-9][0-9]{0,5}') ? #conversions.convert(param['page'][0], 'java.lang.Integer') : 1}, momentsResult=${momentFinder != null ? momentFinder.list(requestedPage, 5) : null}, pageCount=${momentsResult != null ? (momentsResult.totalPages > 0 ? momentsResult.totalPages : 1) : 1}">
         
         <div class="moments-header" data-aos="fade-up">
           <h1 class="moments-title" th:text="${(theme.config.watermark?.moments?.enabled == true ? theme.config.watermark.moments.title : null) ?: (singlePage != null ? singlePage.spec.title : '碎碎念')}">碎碎念</h1>
           <p class="moments-subtitle" th:text="${(theme.config.watermark?.moments?.enabled == true ? theme.config.watermark.moments.subtitle : null) ?: '记录生活中的点滴，留住那些值得回忆的瞬间'}">记录生活中的点滴，留住那些值得回忆的瞬间</p>
-          <div class="moments-stats" th:if="${momentsResult != null}">
-            <div class="moments-stat">
-              <span class="moments-stat-num" th:text="${momentsResult.total}">0</span>
-              <span class="moments-stat-label">条动态</span>
-            </div>
-          </div>
         </div>
-        
+        <div class="moments-overview" aria-label="片刻概览" data-aos="fade-up" data-aos-delay="80">
+          <th:block th:replace="~{modules/watermark :: watermark('moments-overview-watermark')}" />
+          <div class="moments-calendar" aria-label="片刻年轮">
+            <div class="moments-calendar-heading"><strong>片刻年轮</strong><span data-moment-year></span></div>
+            <div class="moments-months" aria-label="本页月份分布"></div>
+            
+          </div>
+          <div class="moments-rhythm"><span class="moments-rhythm-title">本月节奏</span><strong data-moment-rhythm></strong><small>慢慢记录，让日常有迹可循</small></div>
+        </div>
+        <div class="moments-page-tools" data-aos="fade-up" data-aos-delay="120" th:if="${momentsResult != null}">
+          <div class="moments-period"><strong data-moment-period>时间手记</strong><span th:text="|共 ${momentsResult.total} 条 · 本页 ${momentsResult.items.size()} 条|">动态统计</span></div>
+          <nav class="moments-page-turns" aria-label="顶部碎碎念分页">
+            <a th:if="${momentsResult.page > 1}" th:href="@{''(page=${momentsResult.page - 1})}">‹ 上一页</a>
+            <span th:unless="${momentsResult.page > 1}" aria-disabled="true">‹ 上一页</span>
+            <span class="moments-page-position" aria-live="polite"><b th:text="${momentsResult.page}">1</b> / <b th:text="${pageCount}">1</b> 页</span>
+            <a th:if="${momentsResult.page < pageCount}" th:href="@{''(page=${momentsResult.page + 1})}">下一页 ›</a>
+            <span th:unless="${momentsResult.page < pageCount}" aria-disabled="true">下一页 ›</span>
+          </nav>
+        </div>
         <!-- 未安装插件提示-->
         <div th:if="${momentFinder == null}" class="plugin-notice" data-aos="fade-up">
           <div class="plugin-notice-icon">
@@ -65,11 +78,11 @@
         <!-- 动态列表-->
         <th:block th:if="${momentFinder != null && momentsResult != null}">
           <div class="moments-container">
-            <div class="moments-list">
+            <div class="moments-list" id="moments-records">
               <th:block th:each="moment, iterStat : ${momentsResult.items}">
                 <div class="moment-item" 
                      data-aos="fade-up" 
-                     th:attr="data-aos-delay=${iterStat.index * 80}"
+                     th:attr="data-aos-delay=${iterStat.index * 40},data-release-time=${moment.spec.releaseTime}"
                      th:with="content = ${moment.spec.content}">
                   <!-- 头像 -->
                   <img class="moment-avatar" 
@@ -141,11 +154,18 @@
               </th:block>
             </div>
             
-            <!-- 分页 -->
-            <div class="moments-pagination" th:if="${false}" data-aos="fade-up">
-              <span class="pagination-info" th:text="|第 ${momentsResult.page} 页 / 共 ${momentsResult.totalPages} 页|">分页信息</span>
-            </div>
-            
+            <nav class="moments-pagination moments-number-pages" th:if="${pageCount > 1}" aria-label="底部碎碎念分页">
+              <a th:if="${momentsResult.page > 1}" th:href="@{''(page=${momentsResult.page - 1})}" aria-label="上一页">‹</a>
+              <th:block th:each="number : ${#numbers.sequence(1, pageCount)}">
+                <th:block th:if="${number == 1 or number == pageCount or (number >= momentsResult.page - 2 and number <= momentsResult.page + 2)}">
+                  <span th:if="${number == pageCount and momentsResult.page + 3 < pageCount}" class="moments-page-gap">…</span>
+                  <span th:if="${number == momentsResult.page - 2 and number > 2}" class="moments-page-gap">…</span>
+                  <span th:if="${number == momentsResult.page}" class="is-current" aria-current="page" th:text="${number}">1</span>
+                  <a th:unless="${number == momentsResult.page}" th:href="@{''(page=${number})}" th:text="${number}">2</a>
+                </th:block>
+              </th:block>
+              <a th:if="${momentsResult.page < pageCount}" th:href="@{''(page=${momentsResult.page + 1})}" aria-label="下一页">›</a>
+            </nav>
             <!-- 空状态-->
             <div class="plugin-notice" th:if="${#lists.isEmpty(momentsResult.items)}" data-aos="fade-up">
               <div class="plugin-notice-icon">
@@ -165,6 +185,8 @@
   
   <script th:inline="javascript">
     (function() {
+      if (!window.__serenityMomentCommentsBound) {
+      window.__serenityMomentCommentsBound = true;
       document.addEventListener('click', (e) => {
         const commentBtn = e.target.closest('.moment-comment-btn');
         if (!commentBtn) return;
@@ -178,6 +200,7 @@
         }
       });
 
+      }
       if (!window.__momentLightbox && typeof SerenityLightbox !== 'undefined') {
         var momentMedia = document.querySelector('.moment-media');
         if (momentMedia) {

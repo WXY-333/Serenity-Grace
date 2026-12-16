@@ -480,7 +480,8 @@ function initPage(isPjax) {
       // 且 base.css 的兜底动画被禁用，必须主动让新元素显示，避免整页空白。
       var container = document.getElementById('pjax-main') || document;
       container.querySelectorAll('[data-aos]').forEach(function (el) {
-        el.classList.add('aos-animate');
+        // Moments retain scroll-triggered reveals after PJAX navigation.
+        if (!el.closest('.moments-page')) el.classList.add('aos-animate');
       });
       if (typeof AOS.refreshHard === 'function') {
         AOS.refreshHard();

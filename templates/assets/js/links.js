@@ -80,6 +80,39 @@ function initLinksPage() {
     }
   }
 
+  // Assign avatar URLs only when near the viewport, before any request can start.
+  function requestAvatar(image) {
+    if (image.dataset.linkRequested) return;
+    image.dataset.linkRequested = 'true';
+    image.loading = 'lazy';
+    var responsive = image.getAttribute('data-link-srcset');
+    if (responsive) image.setAttribute('srcset', responsive);
+    image.src = image.getAttribute('data-link-src');
+  }
+  var avatarObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { requestAvatar(entry.target); avatarObserver.unobserve(entry.target); }
+    });
+  }, {rootMargin:'1200px'}) : null;
+  function queueAvatar(image) {
+    if (avatarObserver) avatarObserver.observe(image); else requestAvatar(image);
+  }
+  var avatarsReady = false;
+  function startAvatars() {
+    avatarsReady = true;
+    document.querySelectorAll('img[data-link-src]').forEach(queueAvatar);
+  }
+  // Run after the load event has finished dispatching, including on PJAX entries.
+  var avatarStartTimer = 0;
+  function scheduleAvatars() { avatarStartTimer = window.setTimeout(startAvatars, 0); }
+  if (document.readyState === 'complete') scheduleAvatars();
+  else window.addEventListener('load', scheduleAvatars, {once:true});
+  cleanups.push(function () {
+    window.removeEventListener('load', scheduleAvatars);
+    window.clearTimeout(avatarStartTimer);
+  });
+  cleanups.push(function () { if (avatarObserver) avatarObserver.disconnect(); });
+
   window.__linksPageCleanup = cleanupLinksPage;
 
   if (typeof window.__pjaxOnLeave === 'function') {
@@ -314,7 +347,10 @@ function initLinksPage() {
           fallback.hidden = false;
         }, { once: true });
       }
-      img.src = data.avatar;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.setAttribute('data-link-src', data.avatar);
+      if (avatarsReady) queueAvatar(img);
       wrap.appendChild(img);
       if (fallback) {
         wrap.appendChild(fallback);
@@ -796,6 +832,8 @@ function initLinksPage() {
     var image = coverPreview.querySelector('[data-cover-image]');
     var message = coverPreview.querySelector('[data-cover-message]');
     image.hidden = true;
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
     image.removeAttribute('src');
     loading.hidden = true;
     message.hidden = false;
@@ -843,8 +881,23 @@ function initLinksPage() {
       image.hidden = false;
       loading.hidden = true;
     }
+    coverImage = image;
+    var responsive = window.SerenityImages ? window.SerenityImages.candidates(src) : '';
+    image.decoding = 'async';
     image.onload = ready;
-    image.onerror = fail;
+    image.onerror = function () {
+      if (coverCard !== card) return;
+      if (image.hasAttribute('srcset')) {
+        // Unsupported or failed thumbnails fall back to the configured original.
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
+        image.src = src;
+      } else fail();
+    };
+    if (responsive) {
+      image.sizes = Math.ceil(coverPreview.getBoundingClientRect().width || card.getBoundingClientRect().width) + 'px';
+      image.srcset = responsive;
+    }
     image.alt = (card.getAttribute('data-link-name') || '博客') + '首页预览';
     coverTimer = window.setTimeout(fail, 8000);
     image.src = src;

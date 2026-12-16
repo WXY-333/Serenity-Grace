@@ -47,11 +47,17 @@
   position: absolute;
   right: 20px;
   bottom: 20px;
-  font-size: 2.5rem;
+  font-size: clamp(20px, 3vw, 40px);
   font-weight: 700;
   color: var(--color-accent);
   opacity: 0.08;
-  transform: rotate(-45deg);
+  transform: rotate(-25deg);
+  transform-origin: bottom left;
+  max-width: 65%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
   pointer-events: none;
   user-select: none;
 }

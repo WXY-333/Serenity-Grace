@@ -1716,6 +1716,12 @@ spec:
               value: []
               if: $get(about_effects_enabled).value
               help: 从附件库多选图片，选图时可按附件分组筛选；前台每点击一次按顺序换一张。
+            - $formkit: text
+              name: randomImageApi
+              label: 左侧随机图片 API
+              value: ""
+              if: $get(about_effects_enabled).value
+              help: 填写后优先随机取图，每次点击换一张；失败时使用上方图片列表，附件也为空时不显示图片。需直接返回图片，留空使用附件。外部接口会收到访客 IP 和常规请求信息。
             - $formkit: select
               name: transition
               label: 图片切换效果

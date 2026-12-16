@@ -78,7 +78,9 @@
             <img class="hero-background-img hero-bg-theme-img"
                  alt=""
                  decoding="async"
-                 fetchpriority="low"
+                 fetchpriority="high"
+                 loading="eager"
+                 sizes="100vw"
                  th:attr="data-light=${lightBg},data-dark=${darkBg},data-default-light=@{/assets/public/lightbg.webp},data-default-dark=@{/assets/public/darkbg.webp}"
                  th:data-mobile-light="${theme.config.home != null and theme.config.home.backgroundConfig != null ? theme.config.home.backgroundConfig.heroBackgroundMobileLight : ''}"
                  th:data-mobile-dark="${theme.config.home != null and theme.config.home.backgroundConfig != null ? theme.config.home.backgroundConfig.heroBackgroundMobileDark : ''}" />
@@ -135,6 +137,20 @@
 
             function useImage(url) {
               if (img.getAttribute('src') !== url) {
+                // Select a responsive source before the first request: never load
+                // the original first and swap it for a thumbnail afterwards.
+                img.removeAttribute('srcset');
+                try {
+                  var source = new URL(url, location.href);
+                  if (source.origin === location.origin && source.pathname.startsWith('/upload/') &&
+                      !source.pathname.startsWith('/upload/thumbnails/') && !source.search && !source.hash &&
+                      /\.(png|jpe?g|webp|avif)$/i.test(source.pathname)) {
+                    img.setAttribute('srcset', [{key:'s',width:400},{key:'m',width:800},{key:'l',width:1200},{key:'xl',width:1600}].map(function(size) {
+                      return '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=' +
+                        encodeURIComponent(source.pathname) + '&size=' + size.key + ' ' + size.width + 'w';
+                    }).join(', '));
+                  }
+                } catch (_) {}
                 img.setAttribute('src', url);
               }
               img.style.display = 'block';
@@ -192,6 +208,10 @@
             });
 
             img.addEventListener('error', function() {
+              if (img.hasAttribute('srcset')) {
+                img.removeAttribute('srcset');
+                return; // Retry the configured original before the built-in wallpaper.
+              }
               var fallback = defaultUrl(currentTheme());
               if (fallback && img.getAttribute('src') !== fallback) {
                 img.setAttribute('src', fallback);

@@ -162,10 +162,10 @@
     <div class="about-effects-row" data-aos="fade-up" data-aos-delay="150" th:if="${theme.config.about?.effectsCards?.enabled == true}"
          th:with="effects=${theme.config.about.effectsCards}">
       <div class="about-gallery-panel">
-        <div class="about-effect-gallery" role="button" tabindex="0" aria-label="点击切换图片" th:attr="data-transition=${effects.transition ?: 'bars'}">
+        <div class="about-effect-gallery" role="button" tabindex="0" aria-label="点击切换图片" th:attr="data-transition=${effects.transition ?: 'bars'},data-random-api=${effects.randomImageApi ?: ''}">
           <div class="about-effect-stage"></div>
           <div class="about-effect-sources" hidden>
-            <img th:each="image : ${effects.images}" th:src="${image}" alt="" />
+            <img th:each="image : ${effects.images}" th:data-src="${image}" alt="" />
           </div>
           <span class="about-effect-status" role="status">加载图片中...</span>
         </div>

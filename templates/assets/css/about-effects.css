@@ -43,5 +43,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .about-character-card * { transition: none; } }
 
-.about-effect-stage > img { width: 1024px; height: 576px; object-fit: cover; display: block; }
 .about-effect-stage .image1, .about-effect-stage .image2, .about-effect-stage .image1 div { background-size: 1024px 576px; }
+
+/* Keep the initial image in the same fixed canvas as the transition layers. */
+.about-effect-stage > img { display: block; width: 1024px; height: 576px; max-width: none; object-fit: cover; }

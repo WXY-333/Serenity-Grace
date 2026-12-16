@@ -39,7 +39,7 @@
     state = {source:source, managed:'', failed:false};
     states.set(image, state);
     image.setAttribute('data-serenity-original', source);
-    image.loading = image.closest('#photos-masonry, .moments-list') ? 'lazy' : 'eager';
+    image.loading = image.closest('#photos-masonry, .moments-list, .link-card') ? 'lazy' : 'eager';
     image.decoding = 'async';
     var picture = image.closest('picture');
     if (picture && picture.querySelector('source[srcset]')) return;

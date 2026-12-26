@@ -61,6 +61,18 @@
     let loading, engine, timer;
     let failed = false;
     let generation = 0;
+    let active = false;
+    const pendingRequests = new Set();
+    const cancelRequests = () => {
+      for (const request of pendingRequests) {
+        try {
+          request.abort();
+        } catch {
+          /* Late callbacks are also guarded below. */
+        }
+      }
+      pendingRequests.clear();
+    };
     let editableObserver;
     const listeners = new Set();
     const memory = new Map();
@@ -91,7 +103,9 @@
       if (failed || snapshot.language === 'original') return;
       const language = snapshot.language;
       failed = true;
+      active = false;
       generation++;
+      cancelRequests();
       clearTimeout(timer);
       const saved = write(preferenceKey, 'original');
       let sessionSaved = false;
@@ -123,6 +137,48 @@
         loading = load()
           .then((instance) => {
             engine = instance;
+            // Guard only this translation engine, leaving the site's other requests untouched.
+            const execute = engine.execute;
+            engine.execute = function (...args) {
+              if (!active) return '';
+              return execute.apply(this, args);
+            };
+            const send = engine.request.send;
+            engine.request.send = function (
+              url,
+              data,
+              extra,
+              success,
+              method,
+              async,
+              headers,
+              failure,
+              log,
+            ) {
+              if (!active) return;
+              const epoch = generation;
+              let request;
+              const guard =
+                (callback) =>
+                (...args) => {
+                  pendingRequests.delete(request);
+                  if (active && epoch === generation) return callback?.(...args);
+                };
+              request = send.call(
+                this,
+                url,
+                data,
+                extra,
+                guard(success),
+                method,
+                async,
+                headers,
+                guard(failure),
+                log,
+              );
+              if (request && request.readyState !== 4) pendingRequests.add(request);
+              return request;
+            };
             engine.selectLanguageTag.show = false;
             engine.service.use('client.edge');
             // Namespace the library's target and text cache; tolerate blocked localStorage.
@@ -168,6 +224,24 @@
           });
       return loading;
     }
+    function capturePosition() {
+      const view = browser();
+      const top = Number(view.scrollY) || 0;
+      const left = Number(view.scrollX) || 0;
+      const containers = Array.from(view.document.querySelectorAll?.('[data-lenis-prevent], [role="dialog"]') || [])
+        .map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
+      return () => {
+        if (view.__lenis?.scrollTo) {
+          view.__lenis.resize?.();
+          view.__lenis.scrollTo(top, { immediate: true, force: true });
+        }
+        view.scrollTo?.({ top, left, behavior: 'instant' });
+        for (const position of containers) {
+          position.element.scrollTop = position.top;
+          position.element.scrollLeft = position.left;
+        }
+      };
+    }
     async function select(language, { remember = true } = {}) {
       if (!supported(language))
         throw new Error('Unsupported translation language');
@@ -175,8 +249,26 @@
         generation++;
         clearTimeout(timer);
         write(preferenceKey, 'original');
-        const needsReload =
-          engine || snapshot.busy || snapshot.language !== 'original';
+        active = false;
+        cancelRequests();
+        const needsRestore = snapshot.busy || snapshot.language !== 'original';
+        if (needsRestore && engine) {
+          const restorePosition = capturePosition();
+          try {
+            // Restore the saved source text on existing nodes; no document navigation.
+            if (engine.node && !engine.node.data) engine.node.data = new Map();
+            engine.reset({ selectLanguageRefreshRender: false, notTranslateTip: false });
+            engine.listener.use = false;
+            engine.to = 'chinese_simplified';
+            engine.storage.set('to', 'chinese_simplified');
+            restorePosition();
+          } catch {
+            // Exceptional library state retains a safe source-text recovery.
+            browser().location.reload();
+            return;
+          }
+        }
+        browser().document.documentElement.lang = 'zh-CN';
         try {
           browser().sessionStorage.removeItem(fallbackKey);
         } catch {
@@ -188,14 +280,12 @@
           error: '',
           retryLanguage: '',
         });
-        if (needsReload) {
-          // A fresh document also cancels in-flight translations and restores React's original text.
-          browser().location.reload();
-        }
         return;
       }
       if (snapshot.busy) return;
       const request = ++generation;
+      cancelRequests();
+      active = true;
       failed = false;
       try {
         browser().sessionStorage.removeItem(fallbackKey);

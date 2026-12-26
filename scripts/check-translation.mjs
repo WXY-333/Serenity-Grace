@@ -69,6 +69,9 @@ function fixture({ blocked = false, load, timeout } = {}) {
     selectLanguageTag: { show: true },
     service: { use: (name) => calls.push(name) },
     storage: {},
+    execute: () => calls.push('execute'),
+    request: { send: () => ({ abort: () => calls.push('abort'), readyState: 1 }) },
+    reset: () => calls.push('reset'),
     language: { setLocal: (name) => calls.push(name) },
     ignore: { tag: [], class: [] },
     lifecycle: { execute: { translateNetworkAfter: [], renderFinish: [] } },
@@ -131,7 +134,9 @@ test('a visitor choice initializes one scoped engine and remembers it separately
     f.storage.get('serenity-grace.translation.language'),
     'original'
   );
-  assert.ok(f.calls.includes('reload'));
+  assert.ok(f.calls.includes('reset'));
+  assert.ok(!f.calls.includes('reload'));
+  assert.equal(f.browser.document.documentElement.lang, 'zh-CN');
 });
 
 test('translation still works when the visitor blocks browser storage', async () => {
@@ -250,4 +255,71 @@ test('unchanged completion state does not notify DOM renderers again', async () 
   const completed = notifications;
   for (const callback of f.engine.lifecycle.execute.renderFinish) callback();
   assert.equal(notifications, completed);
+});
+
+test('returning to source cancels pending work and ignores late callbacks even after translating again', async () => {
+  const f = fixture();
+  const callbacks = [];
+  f.engine.request.send = (url, data, extra, success, method, async, headers, failure) => {
+    callbacks.push({ success, failure });
+    return { readyState: 1, abort: () => f.calls.push('abort') };
+  };
+  await f.translator.select('english');
+  const received = [];
+  f.engine.request.send(
+    '/translation',
+    '',
+    {},
+    () => received.push('stale'),
+    'post',
+    true,
+    {},
+    () => received.push('stale error'),
+  );
+  await f.translator.select('original');
+  assert.ok(f.calls.includes('abort'));
+  assert.equal(f.engine.to, 'chinese_simplified');
+  f.engine.execute();
+  assert.ok(!f.calls.includes('execute'));
+  callbacks[0].success();
+  callbacks[0].failure();
+  assert.deepEqual(received, []);
+  await f.translator.select('english');
+  callbacks[0].success();
+  assert.deepEqual(received, []);
+  f.engine.request.send('/translation', '', {}, () => received.push('current'), 'post', true, {});
+  callbacks[1].success();
+  assert.deepEqual(received, ['current']);
+  assert.ok(!f.calls.includes('reload'));
+});
+
+test('an exceptional reset failure keeps the source-text reload recovery', async () => {
+  const f = fixture();
+  await f.translator.select('english');
+  f.engine.reset = () => {
+    throw Error('broken library state');
+  };
+  await f.translator.select('original');
+  assert.ok(f.calls.includes('reload'));
+  assert.equal(f.storage.get('serenity-grace.translation.language'), 'original');
+});
+
+
+test('source reset preserves the current scroll and synchronizes Lenis without reloading', async () => {
+  const f = fixture();
+  f.browser.scrollY = 720;
+  f.browser.scrollX = 4;
+  const lenisCalls = [];
+  f.browser.__lenis = { resize() {}, scrollTo: (top, options) => lenisCalls.push({ top, options }) };
+  f.browser.scrollTo = ({ top, left }) => { f.browser.scrollY = top; f.browser.scrollX = left; };
+  await f.translator.select('english');
+  f.engine.reset = () => { f.browser.scrollY = 0; };
+  await f.translator.select('original');
+  assert.equal(f.browser.scrollY, 720);
+  assert.equal(f.browser.scrollX, 4);
+  assert.equal(lenisCalls[0].top, 720);
+  assert.equal(lenisCalls[0].options.immediate, true);
+  assert.ok(!f.calls.includes('reload'));
+  await f.translator.select('original');
+  assert.equal(lenisCalls.length, 1);
 });

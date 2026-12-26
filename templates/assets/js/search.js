@@ -29,6 +29,12 @@
   var searchTimeout = null;
   var dataLoaded = false;
   var loadPromise = null;
+  var dataLanguage = null;
+  var loadVersion = 0;
+  var loadController = null;
+  function contentLanguage() {
+    return window.SerenityCompat ? window.SerenityCompat.language() : document.documentElement.lang || '';
+  }
   var lastFocusedElement = null;
   var POSTS_PAGE_SIZE = 100;
   
@@ -45,9 +51,7 @@
       document.body.style.overflow = 'hidden';
       requestAnimationFrame(function() { inputEl.focus(); });
       // 打开搜索框时加载数据
-      if (!dataLoaded) {
-        loadPostsData();
-      }
+      loadPostsData();
     }
   };
   
@@ -106,47 +110,60 @@
     });
   }
 
-  function fetchPostsPage(page) {
-    var params = new URLSearchParams({
-      page: String(page),
-      size: String(POSTS_PAGE_SIZE)
-    });
-    return fetch('/apis/api.content.halo.run/v1alpha1/posts?' + params.toString())
+  function fetchPostsPage(page, signal, items) {
+    var params = new URLSearchParams({ page: String(page), size: String(POSTS_PAGE_SIZE) });
+    var url = '/apis/api.content.halo.run/v1alpha1/posts?' + params.toString();
+    if (window.SerenityCompat) url = window.SerenityCompat.apiUrl(url);
+    return fetch(url, { signal: signal, credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function(response) {
         if (!response.ok) throw new Error('Failed to load posts');
         return response.json();
       })
       .then(function(data) {
-        var items = data && Array.isArray(data.items) ? data.items : [];
-        postsData = postsData.concat(mapPosts(items));
-
+        var batch = data && Array.isArray(data.items) ? data.items : [];
+        items = items.concat(mapPosts(batch));
         var totalPages = Number(data && data.totalPages || 0);
         var hasNext = data && data.hasNext === true;
         if (data && data.hasNext === undefined) {
-          hasNext = totalPages > 0 ? page < totalPages : items.length === POSTS_PAGE_SIZE;
+          hasNext = totalPages > 0 ? page < totalPages : batch.length === POSTS_PAGE_SIZE;
         }
-        return hasNext ? fetchPostsPage(page + 1) : postsData;
+        return hasNext ? fetchPostsPage(page + 1, signal, items) : items;
       });
   }
 
   function loadPostsData() {
-    if (dataLoaded) return Promise.resolve(postsData);
-    if (loadPromise) return loadPromise;
-
-    postsData = [];
-    loadPromise = fetchPostsPage(1).then(function() {
-      dataLoaded = true;
-      return postsData;
-    }, function() {
+    var language = contentLanguage();
+    if (dataLanguage !== language) {
+      if (loadController) loadController.abort();
+      dataLanguage = language;
+      loadVersion++;
       postsData = [];
       dataLoaded = false;
       loadPromise = null;
+    }
+    if (dataLoaded) return Promise.resolve(postsData);
+    if (loadPromise) return loadPromise;
+    var version = loadVersion;
+    loadController = typeof AbortController === 'function' ? new AbortController() : null;
+    loadPromise = fetchPostsPage(1, loadController ? loadController.signal : undefined, []).then(function(items) {
+      if (version !== loadVersion) return [];
+      postsData = items;
+      dataLoaded = true;
+      loadPromise = null;
       return postsData;
+    }, function() {
+      if (version === loadVersion) {
+        postsData = [];
+        dataLoaded = false;
+        loadPromise = null;
+      }
+      return [];
     });
     return loadPromise;
   }
-  
+
   function handleSearch(keyword) {
+    if (dataLanguage !== contentLanguage()) loadPostsData();
     if (!keyword) {
       resultsEl.innerHTML = '<div class="search-empty">输入关键词开始搜索<\/div>';
       return;

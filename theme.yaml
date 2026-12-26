@@ -17,8 +17,8 @@ spec:
       url: LICENSE
   settingName: theme-Serenity-setting
   configMapName: theme-Serenity-configmap
-  version: 2.2.2
-  requires: ">=2.0.0"
+  version: 2.2.3
+  requires: ">=2.28.1"
   customTemplates:
     page:
       - name: default

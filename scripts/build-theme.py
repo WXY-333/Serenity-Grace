@@ -43,7 +43,7 @@ with ZipFile(OUTPUT, "w") as archive:
             add_file(archive, path)
 
 with ZipFile(OUTPUT) as archive:
-    if archive.testzip() or "templates/index.html" not in archive.namelist():
+    if archive.testzip() or not {"templates/index.html", "templates/layout.html"}.issubset(archive.namelist()):
         raise SystemExit("theme archive verification failed")
 
 print(OUTPUT)

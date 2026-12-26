@@ -1766,7 +1766,8 @@ a.footer-provider {
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
-.theme-toggle {
+.theme-toggle,
+.header-language-trigger {
   position: relative;
   width: 40px;
   height: 40px;
@@ -1780,24 +1781,28 @@ a.footer-provider {
   transition: all var(--duration-fast);
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.header-language-trigger:hover {
   background: rgba(255, 255, 255, 0.08);
   border-color: var(--color-accent-secondary);
   transform: scale(1.05);
 }
 
-[data-theme="light"] .theme-toggle:hover {
+[data-theme="light"] .theme-toggle:hover,
+[data-theme="light"] .header-language-trigger:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.theme-toggle svg {
+.theme-toggle svg,
+.header-language-trigger svg {
   width: 20px;
   height: 20px;
   color: var(--color-accent);
   transition: all var(--duration-fast);
 }
 
-.theme-toggle:hover svg {
+.theme-toggle:hover svg,
+.header-language-trigger:hover svg {
   color: var(--color-accent-secondary);
 }
 
@@ -2605,12 +2610,14 @@ halo-comment::part(button):hover {
     display: none;
   }
   
-  .theme-toggle {
+  .theme-toggle,
+  .header-language-trigger {
     width: 28px;
     height: 28px;
   }
   
-  .theme-toggle svg {
+  .theme-toggle svg,
+  .header-language-trigger svg {
     width: 16px;
     height: 16px;
   }
@@ -3220,3 +3227,203 @@ halo-comment::part(button):hover {
 .contact-link .custom-icon-slot, .social-link .custom-icon-slot { font-size: 20px; }
 .archive-profile-social .custom-icon-slot { width: 100%; height: 100%; }
 .archive-profile-social .custom-icon-slot img { width: 55% !important; height: 55% !important; }
+
+/* Site dark Logo follows the theme's manual/system appearance. */
+html img.serenity-logo-dark { display: none; }
+html[data-theme="light"] img.serenity-logo-dark { display: none; }
+html[data-theme="dark"] img.serenity-logo-light { display: none; }
+html[data-theme="dark"] img.serenity-logo-dark { display: block; }
+
+/* Shared spacing for standalone pages using Halo's layout contract. */
+.serenity-contract-page { min-height: 60vh; padding-block: calc(var(--header-height, 64px) + 32px) 48px; }
+.serenity-contract-content { min-width: 0; max-width: 100%; }
+@media (max-width: 768px) {
+  .serenity-contract-page { padding-block: calc(var(--header-height, 64px) + 24px) 32px; }
+}
+
+/* Language controls share the theme toggle's button treatment. */
+.header-language {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  white-space: normal !important;
+}
+.header-language .header-language-menu {
+  position: absolute;
+  z-index: 1100;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  box-sizing: border-box;
+  width: 208px;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 14px;
+  background: var(--color-bg-soft);
+  background: color-mix(in srgb, var(--color-bg-soft) 97%, transparent);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal !important;
+}
+[data-theme="light"] .header-language .header-language-menu {
+  border-color: var(--color-border);
+  box-shadow: 0 12px 32px rgb(30 50 70 / 10%), 0 2px 6px rgb(30 50 70 / 4%);
+}
+.header-language .header-language-title {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 8px 10px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.header-language .header-language-title > span:last-child {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+.header-language .header-language-options {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  white-space: normal !important;
+}
+.header-language .header-language-options button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.header-language .header-language-options button:hover {
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  color: var(--color-accent);
+}
+.header-language .header-language-options button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.header-language .header-language-check {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: 0;
+}
+.header-language [aria-pressed="true"] .header-language-check { opacity: 1; }
+.header-language .header-language-options button:disabled { cursor: wait; opacity: .55; }
+.theme-toggle:focus-visible,
+.header-language button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.header-language .header-language-status {
+  flex: none;
+  margin: 8px 2px 0;
+  padding: 8px 6px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: normal !important;
+}
+.header-language .header-language-retry {
+  align-self: flex-start;
+  flex: none;
+  margin: 7px 8px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.header-language .header-language-menu[hidden],
+.header-language .header-language-retry[hidden] { display: none !important; }
+.header-language.is-translated .header-language-trigger { color: var(--color-accent); }
+.header-language.is-translating .header-language-trigger svg { animation: serenity-language-spin 1s linear infinite; }
+@keyframes serenity-language-spin { to { transform: rotate(360deg); } }
+@media (max-width: 768px) {
+  .header-language .header-language-options button { height: 40px; min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-language.is-translating .header-language-trigger svg { animation: none; }
+  .header-language .header-language-options button { transition: none; }
+}
+
+/* Script badges identify languages without relying on flags or external icons. */
+.header-language .header-language-options button { gap: 10px; }
+.header-language .header-language-label { flex: 1; min-width: 0; }
+.header-language .header-language-badge {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.header-language [data-translation-language="english"] .header-language-badge { font-size: 9px; letter-spacing: -.3px; }
+.header-language [aria-pressed="true"] .header-language-badge,
+.header-language .header-language-options button:hover .header-language-badge {
+  border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+}

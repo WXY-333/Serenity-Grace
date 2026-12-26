@@ -51,12 +51,10 @@
     </header>
     
     <div class="archive-layout">
-      <div class="archive-main" data-aos="fade-up" data-aos-delay="100">
+      <div class="archive-main" th:with="archivePosts=${postFinder.list(archives.page, archives.size)}" data-aos="fade-up" data-aos-delay="100">
         <div class="archive-list">
-          <th:block th:if="${not #lists.isEmpty(archives.items)}">
-            <th:block th:each="archive : ${archives.items}">
-              <th:block th:each="month : ${archive.months}">
-                <a th:each="post : ${month.posts}" th:href="@{${post.status.permalink}}" class="archive-card" th:classappend="${post.spec.pinned ? 'pinned' : ''}" data-aos="fade-up" data-aos-delay="200">
+          <th:block th:if="${not #lists.isEmpty(archivePosts.items)}">
+                <a th:each="post : ${archivePosts.items}" th:href="@{${post.status.permalink}}" class="archive-card" th:classappend="${post.spec.pinned ? 'pinned' : ''}" data-aos="fade-up" data-aos-delay="200">
                   <!-- 置顶标识 -->
                   <span class="archive-card-pin" th:if="${post.spec.pinned}" title="置顶文章">
                     <svg viewBox="0 0 1024 1024" width="16" height="16">
@@ -89,10 +87,8 @@
                   <span class="archive-card-month" th:text="${#temporals.format(post.spec.publishTime, 'M') + '月'}">1月</span>
                   <th:block th:replace="~{modules/watermark :: watermark('archive-card-watermark')}" />
                 </a>
-              </th:block>
-            </th:block>
           </th:block>
-          <div th:if="${#lists.isEmpty(archives.items)}" class="plugin-notice" data-aos="fade-up">
+          <div th:if="${#lists.isEmpty(archivePosts.items)}" class="plugin-notice" data-aos="fade-up">
             <div class="plugin-notice-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>

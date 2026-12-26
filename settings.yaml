@@ -113,6 +113,33 @@ spec:
                   value: "inter"
               help: 选择后会覆盖全站文字样式（包括正文、标题、代码等）
         - $formkit: group
+          name: translationConfig
+          label: 语言切换
+          value:
+            enabled: false
+            defaultLanguage: original
+          children:
+            - $formkit: switch
+              name: enabled
+              id: serenity_translation_enabled
+              key: serenity_translation_enabled
+              label: 显示语言切换按钮
+              value: false
+              help: 使用微软 Edge 在线翻译，会发送页面文字；失败时自动恢复简体中文。
+            - $formkit: select
+              name: defaultLanguage
+              label: 前端默认语言
+              value: original
+              if: "$get(serenity_translation_enabled).value === true"
+              preserve: true
+              options:
+                - { label: 简体中文, value: original }
+                - { label: 繁體中文, value: chinese_traditional }
+                - { label: English, value: english }
+                - { label: 日本語, value: japanese }
+                - { label: 한국어, value: korean }
+              help: 首次访问时使用，访客自己的选择优先。
+        - $formkit: group
           name: watermarkConfig
           label: 水印设置
           value:

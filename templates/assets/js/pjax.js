@@ -84,6 +84,7 @@
 
   // ---- 链接拦截判断 ----
   function shouldHandle(a, event) {
+    if (document.documentElement.getAttribute('data-layout-contract') === 'true') return false;
     if (!a) return false;
     if (event && (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return false;
     if (a.target && a.target !== '_self') return false;
@@ -127,6 +128,7 @@
   }
 
   function updateHead(newDoc) {
+    if (window.SerenityCompat) window.SerenityCompat.syncDocument(newDoc);
     if (newDoc.title) document.title = newDoc.title;
 
     var selectors = [
@@ -242,7 +244,7 @@
   // 已在持久层（layout）全局加载的库，PJAX 切页时无需重复加载执行。
   var GLOBAL_JS = ['iconify.min.js', 'aplayer.min.js', 'meting2.min.js', 'lenis.min.js',
     'swiper-bundle.min.js', 'aos.js', 'main.js', 'search.js', 'welcome.js',
-    'music-panel.js', 'pjax.js', 'cursor-init.js', 'theme-color-init.js'];
+    'music-panel.js', 'pjax.js', 'cursor-init.js', 'theme-color-init.js', 'halo-compat.js', 'translation.js'];
   function isGlobalJs(src) {
     var lower = src.toLowerCase();
     for (var i = 0; i < GLOBAL_JS.length; i++) {
@@ -286,6 +288,7 @@
 
   // ---- 核心导航 ----
   function navigate(href, isPop) {
+    if (window.SerenityCompat) href = window.SerenityCompat.pageUrl(href);
     if (isNavigating) {
       if (currentAbort) { try { currentAbort.abort(); } catch (e) {} }
     }
@@ -312,6 +315,16 @@
         var newContainer = newDoc.getElementById(CONTAINER_ID);
         var curContainer = document.getElementById(CONTAINER_ID);
         if (!newContainer || !curContainer) throw new Error('No pjax container');
+        // Contract pages own their head scripts and need a complete document lifecycle.
+        if (newDoc.documentElement.getAttribute('data-layout-contract') === 'true') {
+          hardNavigate(href);
+          return;
+        }
+        // Site settings, menus and search belong to the content language of the full document.
+        if (window.SerenityCompat && window.SerenityCompat.languageChanged(newDoc)) {
+          hardNavigate(href);
+          return;
+        }
 
         // 1) 离场清理
         runBeforeLeave(ctx);

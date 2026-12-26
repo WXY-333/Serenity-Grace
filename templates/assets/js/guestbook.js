@@ -38,7 +38,7 @@ async function fetchCommentData() {
       withReplies: 'false'
     });
     
-    const response = await fetch(`/apis/api.halo.run/v1alpha1/comments?${params.toString()}`);
+    const response = await fetch(window.SerenityCompat ? window.SerenityCompat.apiUrl(`/apis/api.halo.run/v1alpha1/comments?${params.toString()}`) : `/apis/api.halo.run/v1alpha1/comments?${params.toString()}`);
     if (!response.ok) return;
     
     const data = await response.json();

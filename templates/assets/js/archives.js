@@ -22,26 +22,6 @@
  * Copyright (c) 2026 Serenity. All rights reserved.
  */
 
-function sortPinnedPosts() {
-  const archiveList = document.querySelector('.archive-list');
-  if (!archiveList) return;
-  
-  const cards = Array.from(archiveList.querySelectorAll('.archive-card'));
-  if (cards.length === 0) return;
-
-  const pinnedCards = cards.filter(card => card.classList.contains('pinned'));
-  const normalCards = cards.filter(card => !card.classList.contains('pinned'));
-
-  if (pinnedCards.length === 0) return;
-
-  archiveList.innerHTML = '';
-
-  const fragment = document.createDocumentFragment();
-  pinnedCards.forEach(card => fragment.appendChild(card));
-  normalCards.forEach(card => fragment.appendChild(card));
-  archiveList.appendChild(fragment);
-}
-
 async function loadLatestComments() {
   const container = document.getElementById('latestComments');
   if (!container) return;
@@ -134,7 +114,7 @@ async function updateArchiveCommentLinks(container) {
     const path = `/apis/api.content.halo.run/v1alpha1/${resource}/${encodeURIComponent(item.dataset.subjectName)}`;
     try {
       if (!cache.has(path)) {
-        const response = await fetch(path);
+        const response = await fetch(window.SerenityCompat ? window.SerenityCompat.apiUrl(path) : path);
         if (response.status === 429) break;
         cache.set(path, response.ok ? (await response.json()).status?.permalink || '' : '');
       }
@@ -470,7 +450,7 @@ function initArchiveActivityCalendar() {
     try {
       while (true) {
         const params = new URLSearchParams({ page: String(page), size: String(pageSize) });
-        const response = await fetch(`/apis/api.content.halo.run/v1alpha1/posts?${params.toString()}`, {
+        const response = await fetch(window.SerenityCompat ? window.SerenityCompat.apiUrl(`/apis/api.content.halo.run/v1alpha1/posts?${params.toString()}`) : `/apis/api.content.halo.run/v1alpha1/posts?${params.toString()}`, {
           signal: abortController ? abortController.signal : undefined
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -505,7 +485,6 @@ function initArchiveActivityCalendar() {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     applyArchiveSidebarOrder();
-    sortPinnedPosts();
     loadLatestComments();
     loadHitokoto();
     truncateArchiveMeta();
@@ -513,7 +492,6 @@ if (document.readyState === 'loading') {
   });
 } else {
   applyArchiveSidebarOrder();
-  sortPinnedPosts();
   loadLatestComments();
   loadHitokoto();
   truncateArchiveMeta();

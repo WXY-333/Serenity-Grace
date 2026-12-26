@@ -36,7 +36,7 @@
   const url=new URL('/apis/api.moment.halo.run/v1alpha1/moments',location.origin);
   url.searchParams.set('page','1');url.searchParams.set('size','1');
   Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
-  const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error();return response.json();
+  const response=await fetch(window.SerenityCompat ? window.SerenityCompat.apiUrl(url) : url,{signal:controller.signal});if(!response.ok)throw Error();return response.json();
  }
  for(let month=0;month<12;month++){
   const count=dates.filter(d=>d.getFullYear()===year&&d.getMonth()===month).length;

@@ -4,8 +4,11 @@
   <div class="header-inner">
     <div class="header-left">
       <a class="logo" th:href="@{/}" th:title="${site.title}" th:aria-label="${site.title}">
-        <img class="logo-avatar" 
+        <img class="serenity-logo-light logo-avatar"
              th:src="${site.logo ?: '/themes/theme-Serenity/assets/public/logo.webp'}" 
+             th:alt="${site.title}" />
+        <img class="serenity-logo-dark logo-avatar"
+             th:src="${(site.darkLogo ?: site.logo) ?: '/themes/theme-Serenity/assets/public/logo.webp'}"
              th:alt="${site.title}" />
       </a>
       
@@ -62,6 +65,29 @@
         <kbd class="search-box-kbd">Ctrl K</kbd>
       </button>
       
+      <div class="header-language notranslate" translate="no" data-serenity-translation
+           th:if="${theme.config.basic != null and theme.config.basic.translationConfig != null and theme.config.basic.translationConfig.enabled == true}">
+        <button type="button" class="nav-btn header-language-trigger" aria-label="选择语言" title="语言 / Language"
+                aria-expanded="false" aria-controls="serenity-language-menu" data-translation-trigger>
+          <svg class="header-language-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 5h12M9 3v2M12.5 5c-.7 5-3.9 9.2-9 12M5.5 8.5c1.3 2.7 3.5 5.2 6.5 7"/>
+            <path d="m13 21 4-10 4 10M14.4 17.5h5.2"/>
+          </svg>
+        </button>
+        <div id="serenity-language-menu" role="group" class="header-language-menu" aria-label="语言选择" hidden>
+          <div class="header-language-title"><span>语言</span><span>Language</span></div>
+          <div class="header-language-options" role="group" aria-label="可选语言">
+            <button type="button" lang="zh-CN" data-translation-language="original" aria-pressed="true"><span class="header-language-badge" aria-hidden="true">简</span><span class="header-language-label">简体中文</span><svg class="header-language-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 10 3.5 3.5 7.5-7.5"/></svg></button>
+            <button type="button" lang="zh-TW" data-translation-language="chinese_traditional" aria-pressed="false"><span class="header-language-badge" aria-hidden="true">繁</span><span class="header-language-label">繁體中文</span><svg class="header-language-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 10 3.5 3.5 7.5-7.5"/></svg></button>
+            <button type="button" lang="en" data-translation-language="english" aria-pressed="false"><span class="header-language-badge" aria-hidden="true">EN</span><span class="header-language-label">English</span><svg class="header-language-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 10 3.5 3.5 7.5-7.5"/></svg></button>
+            <button type="button" lang="ja" data-translation-language="japanese" aria-pressed="false"><span class="header-language-badge" aria-hidden="true">あ</span><span class="header-language-label">日本語</span><svg class="header-language-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 10 3.5 3.5 7.5-7.5"/></svg></button>
+            <button type="button" lang="ko" data-translation-language="korean" aria-pressed="false"><span class="header-language-badge" aria-hidden="true">한</span><span class="header-language-label">한국어</span><svg class="header-language-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 10 3.5 3.5 7.5-7.5"/></svg></button>
+          </div>
+          <p class="header-language-status" role="status" aria-live="polite" data-translation-status>在线翻译由 Microsoft 提供</p>
+          <button type="button" class="header-language-retry" data-translation-retry hidden>重新尝试</button>
+        </div>
+      </div>
+
       <button class="nav-btn theme-toggle" id="theme-toggle" aria-label="切换主题">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="5"/>

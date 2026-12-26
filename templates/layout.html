@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Halo page layout contract: reuse the theme shell while preserving plugin-owned fragments. -->
+<th:block xmlns:th="https://www.thymeleaf.org"
+          th:fragment="html(head, content)"
+          th:with="serenityLayoutContract=true">
+  <th:block th:replace="~{modules/layout :: html(title=null, content=~{layout :: pluginContent(body=${content})}, head=${head})}" />
+</th:block>
+
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="pluginContent(body)">
+  <section class="container serenity-contract-page">
+    <div class="serenity-contract-content">
+      <th:block th:if="${body != null}">
+        <th:block th:replace="${body}" />
+      </th:block>
+    </div>
+  </section>
+</th:block>

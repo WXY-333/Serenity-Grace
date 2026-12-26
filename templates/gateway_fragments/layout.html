@@ -1,7 +1,8 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)"
+<html th:lang="${site.language ?: #locale.toLanguageTag}" th:data-content-language="${site.language ?: #locale.toLanguageTag}" th:fragment="layout (title,head,body)"
       th:with="defaultTheme = ${theme.config.basic?.defaultTheme != null ? theme.config.basic.defaultTheme : 'dark'}">
   <head>
+    <script th:src="@{/assets/js/halo-compat.js}" defer></script>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2" />
@@ -193,7 +194,9 @@
           <div class="brand-top">
             <div class="brand-logo-row">
               <div class="brand-logo-icon">
-                <img th:src="${site.logo ?: (site.favicon ?: '/themes/theme-Serenity/assets/public/logo.webp')}"
+                <img class="serenity-logo-light" th:src="${site.logo ?: (site.favicon ?: '/themes/theme-Serenity/assets/public/logo.webp')}"
+                     th:alt="${site.title}" alt="Logo" />
+                <img class="serenity-logo-dark" th:src="${(site.darkLogo ?: site.logo) ?: (site.favicon ?: '/themes/theme-Serenity/assets/public/logo.webp')}"
                      th:alt="${site.title}" alt="Logo" />
               </div>
               <div class="brand-logo-info">

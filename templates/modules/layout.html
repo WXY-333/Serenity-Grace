@@ -125,7 +125,7 @@
     <link rel="stylesheet" th:href="@{/assets/fonts/fontawesome.min.css}" />
   </noscript>
   
-  <link rel="preload" th:href="@{/assets/css/base.css}" as="style" />
+  <link rel="preload" th:href="@{/assets/css/base.css(v='2.2.3-nav-compat-1')}" as="style" />
   <link rel="preload" th:href="@{/assets/css/lenis.css}" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="preload" th:href="@{/assets/css/aos.css}" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="preload" th:href="@{/assets/css/swiper-bundle.min.css}" as="style" onload="this.onload=null;this.rel='stylesheet'" />
@@ -152,7 +152,7 @@
       animation: none;
     }
   </style>
-  <link rel="stylesheet" th:href="@{/assets/css/base.css}" />
+  <link rel="stylesheet" th:href="@{/assets/css/base.css(v='2.2.3-nav-compat-1')}" />
 
   <script th:inline="javascript">
     window.__ACCENT_LIGHT = /*[[${theme.config.basic != null and theme.config.basic.lightColor != null and !#strings.isEmpty(theme.config.basic.lightColor) ? theme.config.basic.lightColor : '#7DCDE8'}]]*/ '#7DCDE8';
@@ -582,7 +582,7 @@
   <script th:src="@{/assets/js/aos.js}" defer></script>
   <script th:src="@{/assets/js/iconify.min.js}" defer></script>
   <script th:src="@{/assets/js/custom-icons.js}" defer></script>
-  <script th:src="@{/assets/js/main.js}" defer></script>
+  <script th:src="@{/assets/js/main.js(v='2.2.3-nav-compat-1')}" defer></script>
   <script th:src="@{/assets/js/search.js}" defer></script>
   <th:block th:if="${theme.config.basic != null and theme.config.basic.translationConfig != null and theme.config.basic.translationConfig.enabled == true}">
     <script th:inline="javascript">

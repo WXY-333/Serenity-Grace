@@ -10,9 +10,10 @@
         <img class="serenity-logo-dark logo-avatar"
              th:src="${(site.darkLogo ?: site.logo) ?: '/themes/theme-Serenity/assets/public/logo.webp'}"
              th:alt="${site.title}" />
+        <span class="header-brand-name" th:text="${site.title}">站点名称</span>
       </a>
       
-      <nav class="nav-left" id="nav">
+      <nav class="nav-left" id="nav" aria-label="主导航" data-lenis-prevent>
         <th:block th:each="menuItem : ${menuFinder.getPrimary().menuItems}">
           <th:block th:if="${#lists.isEmpty(menuItem.children)}">
             <a th:href="@{${menuItem.status.href}}" 
@@ -32,6 +33,10 @@
               <th:block th:replace="~{modules/nav-icon :: icon(href=${menuItem.status.href}, item=${menuItem})}" />
               <span class="nav-btn-text-label" th:text="${menuItem.status.displayName}">菜单</span>
             </a>
+            <button type="button" class="mobile-submenu-toggle" aria-expanded="false" aria-label="展开子菜单"
+                    th:aria-label="|展开${menuItem.status.displayName}的子菜单|">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
             <div class="nav-dropdown-menu">
               <a th:each="childMenu : ${menuItem.children}"
                  th:href="@{${childMenu.status.href}}" 
@@ -98,9 +103,11 @@
         </svg>
       </button>
       
-      <button class="header-btn menu-toggle" onclick="toggleMenu()" aria-label="菜单">
+      <button type="button" class="header-btn menu-toggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="nav" title="导航菜单">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 12h18M3 6h18M3 18h18"/>
+          <path class="mobile-menu-line mobile-menu-line-top" d="M4 12h16" stroke-linecap="round"/>
+          <path class="mobile-menu-line mobile-menu-line-middle" d="M4 12h16" stroke-linecap="round"/>
+          <path class="mobile-menu-line mobile-menu-line-bottom" d="M4 12h16" stroke-linecap="round"/>
         </svg>
       </button>
     </div>

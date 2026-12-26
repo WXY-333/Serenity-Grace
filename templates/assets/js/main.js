@@ -262,15 +262,127 @@ function transitionTheme(updateCb, x, y) {
   }
 }
 
-function toggleMenu() {
-  const navLeft = document.querySelector('.nav-left');
-  const navRight = document.querySelector('.nav-right');
-  if (navLeft) navLeft.classList.toggle('active');
-  if (navRight) navRight.classList.toggle('active');
+function setMobileSubmenuOpen(group, open) {
+  group.classList.toggle('mobile-submenu-open', open);
+  group.querySelector('.mobile-submenu-toggle')?.setAttribute('aria-expanded', String(open));
+  group.querySelector(':scope > .nav-btn')?.setAttribute('aria-expanded', String(open));
+}
 
-  document.querySelectorAll('.nav-dropdown-menu.mobile-open').forEach(function(m) {
-    m.classList.remove('mobile-open');
+function setMobileMenuOpen(open, restoreFocus) {
+  var header = document.querySelector('.header');
+  var nav = header && header.querySelector('.nav-left');
+  var toggle = header && header.querySelector('.menu-toggle');
+  if (!header || !nav || !toggle) return;
+  open = !!open && window.innerWidth <= 768;
+  header.classList.toggle('mobile-nav-open', open);
+  nav.classList.toggle('active', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? '收起导航菜单' : '展开导航菜单');
+  if (!open) {
+    nav.querySelectorAll('.mobile-submenu-open').forEach(function (group) {
+      setMobileSubmenuOpen(group, false);
+    });
+  }
+  if (open) {
+    header.classList.remove('header-hidden');
+    nav.scrollTop = 0;
+    nav.querySelector('a[href]')?.focus({ preventScroll: true });
+  } else if (restoreFocus) toggle.focus({ preventScroll: true });
+}
+
+function toggleMenu() {
+  var header = document.querySelector('.header');
+  setMobileMenuOpen(header && !header.classList.contains('mobile-nav-open'));
+}
+
+function normalizeMobileMenuIcon(toggle) {
+  if (toggle.querySelectorAll('.mobile-menu-line').length === 3 &&
+      !toggle.querySelector('.mobile-menu-lines, .mobile-menu-cross')) return;
+  // A same-version update can leave an older header in the page cache.
+  // Normalize its icon once, keeping the button and its event handlers intact.
+  var namespace = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(namespace, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  ['top', 'middle', 'bottom'].forEach(function (part) {
+    var line = document.createElementNS(namespace, 'path');
+    line.setAttribute('class', 'mobile-menu-line mobile-menu-line-' + part);
+    line.setAttribute('d', 'M4 12h16');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
   });
+  toggle.replaceChildren(svg);
+}
+
+function initMobileNavigation() {
+  var header = document.querySelector('.header');
+  var nav = header && header.querySelector('.nav-left');
+  var toggle = header && header.querySelector('.menu-toggle');
+  if (!header || !nav || !toggle || header.dataset.mobileNavReady) return;
+  normalizeMobileMenuIcon(toggle);
+  header.dataset.mobileNavReady = 'true';
+  header.classList.add('mobile-nav-ready');
+  toggle.addEventListener('click', toggleMenu);
+  nav.querySelectorAll('.nav-dropdown').forEach(function (group, index) {
+    var button = group.querySelector('.mobile-submenu-toggle');
+    var submenu = group.querySelector('.nav-dropdown-menu');
+    if (!button || !submenu) return;
+    submenu.id = submenu.id || 'serenity-mobile-submenu-' + index;
+    button.setAttribute('aria-controls', submenu.id);
+    var parent = group.querySelector(':scope > .nav-btn');
+    if (parent) {
+      parent.setAttribute('aria-controls', submenu.id);
+      parent.setAttribute('aria-expanded', 'false');
+    }
+    function toggleSubmenu(event) {
+      if (window.innerWidth > 768) return;
+      event.preventDefault();
+      event.stopPropagation();
+      var open = !group.classList.contains('mobile-submenu-open');
+      nav.querySelectorAll('.mobile-submenu-open').forEach(function (other) {
+        setMobileSubmenuOpen(other, false);
+      });
+      setMobileSubmenuOpen(group, open);
+    }
+    button.addEventListener('click', toggleSubmenu);
+    if (parent) {
+      parent.addEventListener('click', function (event) {
+        // First tap reveals children; a second tap on the open parent follows its link.
+        if (window.innerWidth <= 768 && !group.classList.contains('mobile-submenu-open')) {
+          toggleSubmenu(event);
+        }
+      });
+      parent.addEventListener('keydown', function (event) {
+        if (window.innerWidth <= 768 && event.key === ' ') {
+          event.preventDefault();
+          parent.click();
+        }
+      });
+    }
+  });
+  nav.addEventListener('click', function (event) {
+    if (event.target.closest('a[href]')) setMobileMenuOpen(false);
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) setMobileMenuOpen(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && header.classList.contains('mobile-nav-open')) {
+      event.preventDefault();
+      setMobileMenuOpen(false, true);
+    }
+  });
+  document.addEventListener('focusin', function (event) {
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) setMobileMenuOpen(false);
+  });
+  window.matchMedia('(max-width: 768px)').addEventListener('change', function () {
+    setMobileMenuOpen(false);
+  });
+  window.addEventListener('pagehide', function () { setMobileMenuOpen(false); });
 }
 
 function initHeaderScroll() {
@@ -289,7 +401,9 @@ function initHeaderScroll() {
     
     if (!ticking) {
       window.requestAnimationFrame(() => {
-        if (currentScroll > lastScroll + 5 && currentScroll > 100) {
+        if (header.classList.contains('mobile-nav-open')) {
+          header.classList.remove('header-hidden');
+        } else if (currentScroll > lastScroll + 5 && currentScroll > 100) {
           header.classList.add('header-hidden');
         } else if (currentScroll < lastScroll - 5) {
           header.classList.remove('header-hidden');
@@ -329,18 +443,7 @@ function initSmoothScroll() {
 }
 
 function initMenuClose() {
-  bindPageEvent(document, 'click', (e) => {
-    const navLeft = document.querySelector('.nav-left');
-    const navRight = document.querySelector('.nav-right');
-    const menuToggle = document.querySelector('.menu-toggle');
-    
-    if (navLeft && navLeft.classList.contains('active')) {
-      if (!navLeft.contains(e.target) && !navRight.contains(e.target) && !menuToggle.contains(e.target)) {
-        navLeft.classList.remove('active');
-        navRight.classList.remove('active');
-      }
-    }
-  });
+  initMobileNavigation();
 }
 
 function bindSwiperMediaRefresh(root, swiper) {
@@ -406,50 +509,8 @@ function initMemoSlider() {
 }
 
 function initMobileDropdowns() {
-  if (window.innerWidth > 768) return;
-
-  var navLeft = document.querySelector('.nav-left');
-  var navRight = document.querySelector('.nav-right');
-  if (navLeft) navLeft.classList.remove('active');
-  if (navRight) navRight.classList.remove('active');
-  document.querySelectorAll('.nav-dropdown-menu.mobile-open').forEach(function(m) {
-    m.classList.remove('mobile-open');
-  });
-
-  if (!initMobileDropdowns._bound) {
-    initMobileDropdowns._bound = true;
-
-    document.querySelectorAll('.nav-dropdown > .nav-btn').forEach(function(btn) {
-      btn.addEventListener('click', function(e) {
-        if (window.innerWidth > 768) return;
-        var href = btn.getAttribute('href');
-        var isCurrentPage = href && window.location.pathname.indexOf(href) === 0;
-        if (!isCurrentPage) return; // 不在当前页面，正常导航，不展开
-        // 已在当前页面，阻止导航，toggle 二级菜单
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        var dropdown = btn.closest('.nav-dropdown');
-        var menu = dropdown ? dropdown.querySelector('.nav-dropdown-menu') : null;
-        if (!menu) return;
-        var isOpen = menu.classList.contains('mobile-open');
-        document.querySelectorAll('.nav-dropdown-menu.mobile-open').forEach(function(m) {
-          m.classList.remove('mobile-open');
-        });
-        if (!isOpen) {
-          menu.classList.add('mobile-open');
-        }
-      });
-    });
-
-    document.addEventListener('click', function(e) {
-      if (window.innerWidth > 768) return;
-      if (!e.target.closest('.nav-dropdown')) {
-        document.querySelectorAll('.nav-dropdown-menu.mobile-open').forEach(function(m) {
-          m.classList.remove('mobile-open');
-        });
-      }
-    });
-  }
+  // Reset disclosure state after page navigation.
+  setMobileMenuOpen(false);
 }
 
 // ========== 初始化分组（PJAX 支持） ==========
@@ -459,6 +520,7 @@ function initOnce() {
   initLenis();
   initThemeToggle();
   initHeaderScroll();
+  initMobileNavigation();
 }
 
 function initPage(isPjax) {

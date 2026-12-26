@@ -41,7 +41,20 @@ vm.runInContext(read('templates/assets/js/halo-compat.js'), context);
 const compat = context.SerenityCompat;
 assert.equal(compat.apiUrl('/apis/api.content.halo.run/v1alpha1/posts?page=2'), '/apis/api.content.halo.run/v1alpha1/posts?page=2&language=en');
 assert.equal(compat.apiUrl('/apis/posts?language=ja'), '/apis/posts?language=ja');
-assert.equal(compat.pageUrl('/about#content'), '/about?language=en&preview-theme=theme-Serenity#content');
+assert.equal(compat.pageUrl('/about#content'), '/about?preview-theme=theme-Serenity#content');
+assert.equal(compat.pageRequestUrl('/moments?page=2#item'), '/moments?page=2&language=en&preview-theme=theme-Serenity#item');
+assert.equal(compat.pageUrl('/photos'), '/photos?preview-theme=theme-Serenity');
+assert.equal(compat.pageUrl('/about?language=ja#content'), '/about?language=ja&preview-theme=theme-Serenity#content');
+assert.equal(compat.pageRequestUrl('/about?language=ja'), '/about?language=ja&preview-theme=theme-Serenity');
+for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko']) {
+  attributes.set('data-content-language', lang);
+  assert.equal(compat.pageUrl('/moments'), '/moments?preview-theme=theme-Serenity');
+  assert.equal(new URL(compat.pageRequestUrl('/moments'), context.location.origin).searchParams.get('language'), lang);
+}
+attributes.set('data-content-language', 'en');
+const pjax = read('templates/assets/js/pjax.js');
+assert.ok(pjax.includes('fetch(requestHref,'));
+assert.ok(pjax.includes("pushState({ pjax: true }, '', href)"));
 assert.equal(compat.pageUrl('/console/dashboard'), '/console/dashboard');
 assert.equal(compat.pageUrl('https://external.test/about'), 'https://external.test/about');
 const translatedDoc = { documentElement: { lang: 'ja', getAttribute: () => 'ja' } };

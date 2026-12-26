@@ -299,7 +299,9 @@
     var controller = ('AbortController' in window) ? new AbortController() : null;
     currentAbort = controller;
 
-    fetch(href, {
+    // Only the read request carries the automatic content language; history uses the link URL.
+    var requestHref = window.SerenityCompat ? window.SerenityCompat.pageRequestUrl(href) : href;
+    fetch(requestHref, {
       headers: { 'X-Requested-With': 'pjax' },
       credentials: 'same-origin',
       signal: controller ? controller.signal : undefined

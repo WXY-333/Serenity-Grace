@@ -93,12 +93,12 @@
     const initialPage = Number(originalPagination.dataset.archivePage || 1);
     const documents = new Map([[initialPage, document]]);
     const queue = [document];
-    const visited = new Set([new URL(window.SerenityCompat ? window.SerenityCompat.pageUrl(window.location.href) : window.location.href, window.location.href).href]);
+    const visited = new Set([new URL(window.SerenityCompat ? window.SerenityCompat.pageRequestUrl(window.location.href) : window.location.href, window.location.href).href]);
     try {
       // Follow Halo's real archive URLs so custom routes and existing pagination work.
       for (let index = 0; index < queue.length; index += 1) {
         for (const link of queue[index].querySelectorAll('.archive-main .pagination a.pagination-arrow')) {
-          const url = new URL(window.SerenityCompat ? window.SerenityCompat.pageUrl(link.getAttribute('href')) : link.getAttribute('href'), window.location.href);
+          const url = new URL(window.SerenityCompat ? window.SerenityCompat.pageRequestUrl(link.getAttribute('href')) : link.getAttribute('href'), window.location.href);
           if (url.origin !== location.origin || visited.has(url.href)) continue;
           visited.add(url.href);
           const response = await fetch(url.href, { signal: controller.signal });

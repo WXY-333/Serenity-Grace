@@ -5,13 +5,13 @@
     var root = (doc || document).documentElement;
     return root ? (root.getAttribute('data-content-language') || root.lang || '').trim() : '';
   }
-  function localUrl(value, page) {
+  function localUrl(value, page, request) {
     var url;
     try { url = new URL(value, window.location.href); } catch (_) { return value; }
     if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol)) return value;
     if (page && /^\/(apis|console|uc|login|logout|signup|password-reset)(\/|$)/.test(url.pathname)) return value;
     var current = language();
-    if (current && !url.searchParams.has('language')) url.searchParams.set('language', current);
+    if (request && current && !url.searchParams.has('language')) url.searchParams.set('language', current);
     if (page) {
       var preview = new URL(window.location.href).searchParams.get('preview-theme');
       if (preview && !url.searchParams.has('preview-theme')) url.searchParams.set('preview-theme', preview);
@@ -20,8 +20,9 @@
   }
   window.SerenityCompat = {
     language: language,
-    apiUrl: function (value) { return localUrl(value, false); },
+    apiUrl: function (value) { return localUrl(value, false, true); },
     pageUrl: function (value) { return localUrl(value, true); },
+    pageRequestUrl: function (value) { return localUrl(value, true, true); },
     languageChanged: function (doc) {
       var before = language(), after = language(doc);
       return !!before && !!after && before.toLowerCase() !== after.toLowerCase();
@@ -32,7 +33,7 @@
       if (current) document.documentElement.setAttribute('data-content-language', current);
     }
   };
-  // Decorate ordinary navigation before PJAX sees the link; modified clicks keep their language too.
+  // Keep preview context on links without adding request-only content language.
   document.addEventListener('click', function (event) {
     var anchor = event.target.closest && event.target.closest('a[href]');
     if (!anchor || anchor.hasAttribute('download')) return;

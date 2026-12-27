@@ -196,8 +196,8 @@
     </div>
   </main>
 
-  <div id="linkApplicationModal" class="link-application-modal" th:if="${linkApplicationEnabled}" hidden>
-    <div class="link-application-dialog" role="dialog" aria-modal="true" aria-labelledby="linkApplicationTitle">
+  <div id="linkApplicationModal" class="link-application-modal" th:if="${linkApplicationEnabled}" role="dialog" aria-modal="true" aria-labelledby="linkApplicationTitle" aria-hidden="true" hidden>
+    <div class="link-application-dialog">
       <div class="link-application-dialog-header">
         <h2 id="linkApplicationTitle">申请友链</h2>
         <button type="button" class="link-application-close" onclick="closeLinkApplication()" aria-label="关闭">&times;</button>
@@ -314,6 +314,7 @@
     var form = modal.querySelector('.link-application-form');
     if (form && form.dataset.captchaLoaded !== 'true') refreshLinkApplicationCaptcha(form);
     modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('link-application-open');
     document.querySelector('.links-apply-trigger')?.setAttribute('aria-expanded', 'true');
     // Keep the keyboard closed until a phone visitor chooses a field.
@@ -380,6 +381,7 @@
     var modal = document.getElementById('linkApplicationModal');
     if (!modal) return;
     modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('link-application-open');
     document.querySelector('.links-apply-trigger')?.setAttribute('aria-expanded', 'false');
   }

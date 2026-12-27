@@ -931,10 +931,13 @@
 
     modalEl = document.createElement('div');
     modalEl.className = 'star-sector-modal';
+    modalEl.setAttribute('role', 'dialog');
+    modalEl.setAttribute('aria-modal', 'true');
+    modalEl.setAttribute('aria-label', '星系档案');
     modalEl.setAttribute('aria-hidden', 'true');
     modalEl.innerHTML = `
       <div class="star-sector-modal-backdrop" data-star-sector-close></div>
-      <section class="star-sector-dialog" role="dialog" aria-modal="true" aria-label="星系档案">
+      <section class="star-sector-dialog">
         <button class="star-sector-close" type="button" data-star-sector-close aria-label="关闭">x</button>
         <aside class="star-sector-dialog-profile" id="starSectorDialogProfile"></aside>
         <div class="star-sector-dialog-main">
